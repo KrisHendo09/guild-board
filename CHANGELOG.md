@@ -2,12 +2,12 @@
 
 ## Guild Board
 
-### Unreleased
-- Sell junk never sells profession tools (Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles), anything that isn't weapon or armor, anything with a Use: effect, or anything whose tooltip says Forever, Legacy, Unique or Account.
+### 1.6.1 (2026-11-29)
+- **Sell junk is safer:** it never sells profession tools (Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles), anything that isn't weapon or armor, anything with a Use: effect, or anything whose tooltip says Forever, Legacy, Unique or Account.
 - Fixed: "secret boolean" error when the vendor window marks junk in your bags.
-- New "What's in Guild Board" popup at login: every feature in one plain-English line, click one for the details. Tick the box and it stays away until the next version. `/gb help` or the minimap menu opens it any time.
+- **New "What's in Guild Board" popup** at login: every feature in one plain-English line, click one for the details. Tick the box and it stays away until the next version. `/gb help` or the minimap menu opens it any time.
 - Party & Upkeep options (the * button): new Fade option keeps the window see-through until your mouse is on it. Hide in combat now applies the moment you flip it.
-- Party tab: each quest has a Track button that adds it to your objective tracker, same as shift-clicking it in the quest log. Click again to Untrack.
+- **Track button:** each Party tab quest has a Track button that adds it to your objective tracker, same as shift-clicking it in the quest log. Click again to Untrack.
 - The minimap button's tooltip shows your version and says if you're out of date.
 - Guildie ding popups only list what opened at their newest level, so a two-level jump stays one short line.
 

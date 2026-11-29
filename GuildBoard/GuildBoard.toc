@@ -2,7 +2,7 @@
 ## Title: Guild Board
 ## Notes: Tooltips show who in the guild needs an item, can make it, or would upgrade from it. Party & Upkeep with quest sharing and a dungeon tab, junk selling, auto-roll, ding unlocks. Alt+click an item to say you need it.
 ## Author: Kris + Claude
-## Version: 1.6.0
+## Version: 1.6.1
 ## SavedVariables: GuildBoardDB
 ## OptionalDeps: ClaudeTasks
 ## X-Curse-Project-ID: 1806889
