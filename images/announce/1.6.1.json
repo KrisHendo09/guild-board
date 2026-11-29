@@ -1,0 +1,12 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "🛡️  Guild Board 1.6.1: safer junk selling",
+   "link": true,
+   "description": "**Update this one.** Sell junk could pick up a Skinning Knife or a fishing pole when the BoE box was ticked. It now never touches profession tools, Forever items or anything with a Use: effect. Also fixes the error some of you saw at vendors.\n\nNew: a **Track** button on Party tab quests, a **What's in Guild Board** popup that explains every feature (/gb help), a **Fade** option for Party & Upkeep, and the minimap tooltip now tells you if you're out of date.\n\n**[⬇️  Download 1.6.1](https://github.com/KrisHendo09/guild-board/releases/latest)**  or update in CurseForge, then fully restart WoW",
+   "image": "announce/patch_notes_1_6_1.png"
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

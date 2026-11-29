@@ -1,0 +1,52 @@
+{
+ "out": "patch_notes_1_6_1.png",
+ "title": "Guild Board 1.6.1",
+ "sub": "PATCH NOTES  \u00b7  SAFER JUNK SELLING, TRACK BUTTON AND A HELP POPUP",
+ "rows": [
+  {
+   "label": "SAFER",
+   "color": [
+    90,
+    200,
+    110
+   ],
+   "items": [
+    [
+     "Sell junk",
+     "Never sells profession tools, fishing poles, Forever items or anything with a Use: effect."
+    ],
+    [
+     "Vendor error",
+     "Fixed the error some of you got when a vendor window opened."
+    ]
+   ]
+  },
+  {
+   "label": "NEW",
+   "color": [
+    232,
+    185,
+    100
+   ],
+   "items": [
+    [
+     "Track button",
+     "Party tab quests get Track, same as shift-clicking them in your quest log."
+    ],
+    [
+     "What's in it",
+     "A login popup explains every feature in plain words. /gb help opens it."
+    ],
+    [
+     "Fade",
+     "Party & Upkeep can go see-through until your mouse is on it (* button)."
+    ],
+    [
+     "Version check",
+     "Hover the minimap button to see if you're up to date."
+    ]
+   ]
+  }
+ ],
+ "footer": "Update through CurseForge or the pin in #addons  \u00b7  /gb bug to report issues"
+}
