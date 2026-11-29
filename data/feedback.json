@@ -91,9 +91,10 @@
    "who": "jspaceman",
    "kind": "feature",
    "title": "Sell junk never sells your skinning knife",
-   "status": "queued",
+   "status": "shipped",
    "date": "2026-11-24",
-   "src": "discord 1575002324253020271"
+   "src": "discord 1575002324253020271",
+   "version": "1.6.1"
   },
   {
    "who": "Blexas",
@@ -110,6 +111,14 @@
    "status": "queued",
    "date": "2026-11-25",
    "src": "discord 1575360042688057429"
+  },
+  {
+   "who": "Blexas",
+   "kind": "feature",
+   "title": "Guild bag space tracker",
+   "status": "queued",
+   "date": "2026-11-29",
+   "src": "discord 1576697820969435147"
   }
  ],
  "dunce": [
@@ -178,7 +187,8 @@
   "1575607433370533969": "logged 2026-11-26, delete on a later run",
   "1575607518716231782": "logged 2026-11-26, delete on a later run",
   "1575607568217149481": "logged 2026-11-26, delete on a later run",
-  "1575607951383593011": "logged 2026-11-26, delete on a later run"
+  "1575607951383593011": "logged 2026-11-26, delete on a later run",
+  "1576697820969435147": "logged 2026-11-29, delete on a later run"
  },
  "aliases": {
   "medi": "Blexas",

@@ -1,18 +1,24 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1795909430,
+ "updated": 1795995948,
  "users": {
   "Ahh": {
    "class": "Mage",
-   "level": 12,
-   "seen": 1795649798,
-   "version": "1.3.0"
+   "level": 13,
+   "seen": 1795974120,
+   "version": "1.6.0"
   },
   "Bb": {
    "class": "Warrior",
-   "level": 35,
-   "seen": 1795763006,
+   "level": 36,
+   "seen": 1795886825,
    "version": "1.6.0"
+  },
+  "Bigbad": {
+   "class": "Mage",
+   "level": 23,
+   "seen": 1795755673,
+   "version": null
   },
   "Blexas": {
    "class": "Hunter",
@@ -23,14 +29,14 @@
   "Bubblegum": {
    "class": "Rogue",
    "level": 16,
-   "seen": 1795414396,
+   "seen": 1795886720,
    "version": "1.6.0"
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 30,
-   "seen": 1795852388,
-   "version": "1.6.0"
+   "level": 32,
+   "seen": 1795993692,
+   "version": "1.6.1"
   },
   "Damus": {
    "class": "Shaman",
@@ -40,8 +46,8 @@
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 31,
-   "seen": 1795851828,
+   "level": 32,
+   "seen": 1795992471,
    "version": "1.6.0"
   },
   "Deadward": {
@@ -58,20 +64,20 @@
   },
   "Dr": {
    "class": "Priest",
-   "level": 16,
-   "seen": 1795907917,
+   "level": 17,
+   "seen": 1795921944,
    "version": "1.6.0"
   },
   "Houston": {
    "class": "Druid",
-   "level": 14,
-   "seen": 1795543468,
-   "version": null
+   "level": 15,
+   "seen": 1795992694,
+   "version": "1.6.0"
   },
   "Jay": {
    "class": "Warlock",
-   "level": 30,
-   "seen": 1795660859,
+   "level": 31,
+   "seen": 1795991546,
    "version": "1.6.0"
   },
   "Kittylilith": {
@@ -83,7 +89,7 @@
   "Miss": {
    "class": "Druid",
    "level": 19,
-   "seen": 1795812272,
+   "seen": 1795993569,
    "version": "1.6.0"
   },
   "Plsona": {
@@ -95,7 +101,7 @@
   "Poplock": {
    "class": "Warlock",
    "level": 17,
-   "seen": 1795477733,
+   "seen": 1795886532,
    "version": "1.5.0"
   },
   "Rebecca": {
@@ -106,15 +112,15 @@
   },
   "Resalonetwo": {
    "class": "Paladin",
-   "level": 27,
-   "seen": 1795327706,
+   "level": 28,
+   "seen": 1795992001,
    "version": "1.6.0"
   },
   "Tauren": {
    "class": "Shaman",
-   "level": 9,
-   "seen": 1795482785,
-   "version": "1.5.1"
+   "level": 12,
+   "seen": 1795987894,
+   "version": "1.6.0"
   },
   "Yapper": {
    "class": "Rogue",

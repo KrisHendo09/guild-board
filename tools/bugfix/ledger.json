@@ -14,10 +14,19 @@
    "sig": "Interface/AddOns/GuildBoard/Junk.lua: attempt to perform boolean test on a secret boolean value",
    "ver": "1.6.0",
    "feature": "junk",
-   "status": "fixed-on-main",
-   "shipped": null,
+   "status": "fixed",
+   "shipped": "1.6.1",
    "date": "2026-11-25",
-   "note": "Real bug in released code, seen by four guildies as of 2026-11-26. mark() tests IsObjectType/IsVisible on every frame and some return a secret boolean. Fix (8 lines, pcall around the test) passed the smoke test and a lupa repro and sits on branch patrol/junk-secret-value-fix. Not released: main holds unreleased feature work since 1.6.0, so a hotfix cut from main would break the 60 line and toc gates and ship features. Do not release this from the patrol until Kris says how. 2026-11-29: addon dev chat folded the branch fix into main (with new sell protections). Ships in the next release."
+   "note": "Real bug in released code, seen by four guildies as of 2026-11-26. mark() tests IsObjectType/IsVisible on every frame and some return a secret boolean. Fix (8 lines, pcall around the test) passed the smoke test and a lupa repro and sits on branch patrol/junk-secret-value-fix. Not released: main holds unreleased feature work since 1.6.0, so a hotfix cut from main would break the 60 line and toc gates and ship features. Do not release this from the patrol until Kris says how. 2026-11-29: addon dev chat folded the branch fix into main (with new sell protections). Ships in the next release. 2026-11-29: released in 1.6.1 by the addon dev chat."
+  },
+  {
+   "sig": "Interface/AddOns/GuildBoard/Social.lua: attempt to compare local 'dur' (a secret number value)",
+   "ver": "1.6.0",
+   "feature": "hearths",
+   "status": "dev-build",
+   "shipped": null,
+   "date": "2026-11-29",
+   "note": "Reported only from the dev build. The failing function cdLeft (hearth cooldown) is not in Social.lua on main or in 1.6.0/1.6.1. Handed to the addon dev chat via the Drive request note."
   }
  ]
 }
