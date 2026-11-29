@@ -20,4 +20,5 @@ Social.lua
 Paste.lua
 Party.lua
 Tracker.lua
+PartyNames.lua
 Help.lua

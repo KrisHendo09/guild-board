@@ -2,6 +2,9 @@
 
 ## Guild Board
 
+### Unreleased
+- **Party names in class color:** your party members' names on friendly nameplates show in their class color. `/gb namecolor` turns it off or on. Blizzard locks friendly nameplates in dungeons and raids, so there it's the game's default.
+
 ### 1.6.1 (2026-11-29)
 - **Sell junk is safer:** it never sells profession tools (Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles), anything that isn't weapon or armor, anything with a Use: effect, or anything whose tooltip says Forever, Legacy, Unique or Account.
 - Fixed: "secret boolean" error when the vendor window marks junk in your bags.

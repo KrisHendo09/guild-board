@@ -52,6 +52,9 @@ local FEATURES = {
   { "Soul Shard button", "Warlocks: a small box that deletes one Soul Shard per click.",
     "Shows for warlocks carrying shards. Click \"Delete 1 shard\" to destroy one (the game allows one per click). Not in combat.\n\n" ..
     "Drag the box to move it. The X hides it until you log in again. Not a warlock? /gb shards turns it on to try it.", "1.6" },
+  { "Party names in class color", "Your party members' nameplate names show in their class color.",
+    "Turn on friendly nameplates (Shift+V) and your party members' names show in their class color, so you can tell the healer from the hunter at a glance. Everyone else stays normal.\n\n" ..
+    "Blizzard locks friendly nameplates inside dungeons and raids, so there you'll see the game's default. /gb namecolor turns it off or back on.", "1.6" },
   { "Guild quests & flights", "Right-click menu: everyone's level, zone, notes and professions in one list.",
     "Right-click the minimap button > Guild quests & flights (or type /gb).\n\n" ..
     "Set your own note with /gb note and your role with /gb spec. Ctrl+C copies the list for Discord." },
