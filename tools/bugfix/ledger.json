@@ -14,10 +14,10 @@
    "sig": "Interface/AddOns/GuildBoard/Junk.lua: attempt to perform boolean test on a secret boolean value",
    "ver": "1.6.0",
    "feature": "junk",
-   "status": "needs-kris",
+   "status": "fixed-on-main",
    "shipped": null,
    "date": "2026-11-25",
-   "note": "Real bug in released code, seen by four guildies as of 2026-11-26. mark() tests IsObjectType/IsVisible on every frame and some return a secret boolean. Fix (8 lines, pcall around the test) passed the smoke test and a lupa repro and sits on branch patrol/junk-secret-value-fix. Not released: main holds unreleased feature work since 1.6.0, so a hotfix cut from main would break the 60 line and toc gates and ship features. Do not release this from the patrol until Kris says how."
+   "note": "Real bug in released code, seen by four guildies as of 2026-11-26. mark() tests IsObjectType/IsVisible on every frame and some return a secret boolean. Fix (8 lines, pcall around the test) passed the smoke test and a lupa repro and sits on branch patrol/junk-secret-value-fix. Not released: main holds unreleased feature work since 1.6.0, so a hotfix cut from main would break the 60 line and toc gates and ship features. Do not release this from the patrol until Kris says how. 2026-11-29: addon dev chat folded the branch fix into main (with new sell protections). Ships in the next release."
   }
  ]
 }

@@ -5,7 +5,8 @@
 --   than what you have equipped in that slot, using simple stat weights for your class.
 --   Swap gear: anything in an Equipment Manager set, anything you marked Keep (right-click the button), and
 --   anything that would be an upgrade for your class's other role (tank or healer swap sets) is left alone.
---   Safety: never touches Bind on Equip, epics or better, items with no vendor price, shirts, tabards, fishing poles,
+--   Safety: never touches epics or better, items with no vendor price, shirts, tabards, profession tools and fishing poles,
+--   anything that isn't weapon or armor, anything with a Use: effect or a Forever/Legacy/Unique tooltip line (see protected()),
 --   or gear for a slot you have empty. Sells at most 12 per click, so anything sold by mistake is still in Buyback.
 
 local _, ns = ...
@@ -187,6 +188,42 @@ local function ahPrice(link)
   local ok, v = pcall(A.GetAuctionPriceByItemLink, "GuildBoard", link)
   if ok and type(v) == "number" and v > 0 then return v end
 end
+-- Never sell these, whatever the upgrade math says. Checked before anything else.
+--   Only real weapons and armor (item class 2 or 4) are ever candidates; reagents, trade goods, bags, consumables
+--   and anything else can't be picked.
+--   Profession tools: fishing poles and the "Miscellaneous" weapon type (Skinning Knife, Mining Pick, Blacksmith
+--   Hammer and friends), plus the known tool item IDs below in case a server files one differently.
+--   Anything with a Use: effect, and anything whose tooltip says Forever, Legacy, Unique, Account or Warbound
+--   (WoW Forever special items like the sleeping bag, heirloom-style gear, quest-ish uniques).
+local TOOL_IDS = { [7005] = true, [12709] = true, [19901] = true, [2901] = true, [20723] = true, [5956] = true,
+  [6219] = true, [10498] = true, [6256] = true, [6365] = true, [6366] = true, [6367] = true, [12225] = true, [19022] = true,
+  [19970] = true, [25978] = true, [44050] = true }
+local PROTECT_WORDS = { "Forever", "Legacy", "Unique", "Account", "Warbound", "Heirloom", "Use:", "Profession", "Tool" }
+local function protected(link, id, b, s)
+  if id and TOOL_IDS[id] then return true end
+  local classID, subClassID
+  if C_Item and C_Item.GetItemInfoInstant then
+    local _, _, _, _, _, c, sc = C_Item.GetItemInfoInstant(link); classID, subClassID = c, sc
+  elseif GetItemInfoInstant then
+    local _, _, _, _, _, c, sc = GetItemInfoInstant(link); classID, subClassID = c, sc
+  end
+  classID, subClassID = tonumber(classID), tonumber(subClassID)
+  if classID ~= 2 and classID ~= 4 then return true end                  -- not a weapon or armor
+  if classID == 2 and (subClassID == 14 or subClassID == 20) then return true end   -- tools, fishing poles
+  local spell = (C_Item and C_Item.GetItemSpell and C_Item.GetItemSpell(link)) or (GetItemSpell and GetItemSpell(link))
+  if spell then return true end                                          -- has a Use: effect
+  local data = C_TooltipInfo and C_TooltipInfo.GetBagItem and C_TooltipInfo.GetBagItem(b, s)
+  if data and data.lines then
+    for _, line in ipairs(data.lines) do
+      local t = line.leftText
+      if type(t) == "string" and not (issecretvalue and issecretvalue(t)) then
+        for _, w in ipairs(PROTECT_WORDS) do if t:find(w, 1, true) then return true end end
+      end
+    end
+  end
+  return false
+end
+
 local function scan()
   wipe(list); wipe(kept); wipe(ahWorth)
   local boe = boeOn()
@@ -199,8 +236,10 @@ local function scan()
       if it and it.hyperlink and (it.isBound or boe) and not it.isLocked then
         local _, _, quality, _, _, itemClass, subType, _, equipLoc, _, sellPrice = itemInfo(it.hyperlink)
         quality = it.quality or quality
+        local safe, isProt = pcall(protected, it.hyperlink, it.itemID, b, s)
         if equipLoc and EQUIP[equipLoc] and (quality or 0) <= 3 and (sellPrice or 0) > 0
-           and equipLoc ~= "INVTYPE_BODY" and equipLoc ~= "INVTYPE_TABARD" and subType ~= "Fishing Poles" then
+           and equipLoc ~= "INVTYPE_BODY" and equipLoc ~= "INVTYPE_TABARD"
+           and safe and not isProt then
           local id = it.itemID
           local up, why, swap = isUpgrade(it.hyperlink, cls, level)
           if id and keep[id] then kept[#kept + 1] = { link = it.hyperlink, id = id, why = "you marked it Keep", mine = true }
@@ -233,6 +272,11 @@ local function buttonPos(f)
   if type(b) ~= "number" or not f.GetID then return end
   return b, f:GetID()
 end
+-- Some frames answer IsObjectType/IsVisible with a secret value that errors when tested, so test inside pcall.
+local function shownButton(f)
+  if f.IsObjectType and f:IsObjectType("Button") and f:IsVisible() then return true end
+  return false
+end
 local function mark()
   clearMarks()
   if #list == 0 then return end
@@ -240,7 +284,8 @@ local function mark()
   for _, e in ipairs(list) do want[e.b .. ":" .. e.s] = true end
   local f = EnumerateFrames()
   while f do
-    if f.IsObjectType and f:IsObjectType("Button") and f:IsVisible() then
+    local okShown, shown = pcall(shownButton, f)
+    if okShown and shown then
       local ok, b, s = pcall(buttonPos, f)
       if ok and b and s and want[b .. ":" .. s] then
         if not f.gbJunk then
