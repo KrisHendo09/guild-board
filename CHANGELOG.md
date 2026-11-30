@@ -3,6 +3,8 @@
 ## Guild Board
 
 ### Unreleased
+- Gear sync shares item IDs per slot, bag items worth comparing (greens and up, quest reward choices) and which Guild Board pieces each client has loaded, so guildies' gear can be named and compared from the base sync.
+- Gear stats sharing (GearStats) is part of the addon now, with messages trimmed to fit the game's chat limit (long stat lines were being dropped).
 - **Bag space tracker (Blexas):** the guild window lists everyone's bags as [reagent/bag1/bag2/bag3/bag4/backpack] with a general-slot total, fewest first. Special bags get a letter (Q quiver, S soul, H herb, E enchanting). Offline guildies show when they were last seen.
 - Guild window hearths line shows each guildie's Hearthstone cooldown (ready or minutes left); it updates right after you hearth or cast Astral Recall.
 - **Party names in class color:** your party members' names on friendly nameplates show in their class color. `/gb namecolor` turns it off or on. Blizzard locks friendly nameplates in dungeons and raids, so there it's the game's default.
