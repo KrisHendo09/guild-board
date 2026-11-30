@@ -321,8 +321,29 @@ local function scanFlights()
   end
 end
 
+-- seconds left on Hearthstone and Astral Recall (0 = ready, "" = don't have it)
+local function cdLeft(start, dur)
+  if not start or not dur or dur <= 1.5 or start == 0 then return 0 end
+  return math.max(0, math.floor(start + dur - GetTime()))
+end
+local function hearthCDs()
+  local hs, ar = "", ""
+  local gic = (C_Container and C_Container.GetItemCooldown) or GetItemCooldown
+  local gc = (C_Item and C_Item.GetItemCount) or GetItemCount
+  if gic and gc and (gc(6948) or 0) > 0 then hs = cdLeft(gic(6948)) end
+  local known = (C_SpellBook and C_SpellBook.IsSpellKnown) or IsSpellKnown
+  if known and known(556) then
+    if C_Spell and C_Spell.GetSpellCooldown then
+      local c = C_Spell.GetSpellCooldown(556); ar = c and cdLeft(c.startTime, c.duration) or 0
+    elseif GetSpellCooldown then ar = cdLeft(GetSpellCooldown(556)) end
+  end
+  return hs, ar
+end
+ns.hearthCDs = hearthCDs
+
 local function broadcastHearth()
   if ns.featureOff("hearths") then return end
+  local hs, ar = hearthCDs()
   local fl = {}
   for n in pairs(db().myFlights or {}) do fl[#fl + 1] = ns.clean(n):gsub(";", " ") end
   table.sort(fl)
@@ -330,11 +351,11 @@ local function broadcastHearth()
   local bind = ns.clean(GetBindLocation and GetBindLocation() or "")
   local chunks, cur = {}, {}
   for _, n in ipairs(fl) do
-    if #table.concat(cur, ";") + #n > 180 then chunks[#chunks + 1] = table.concat(cur, ";"); cur = {} end
+    if #table.concat(cur, ";") + #n > 165 then chunks[#chunks + 1] = table.concat(cur, ";"); cur = {} end
     cur[#cur + 1] = n
   end
   chunks[#chunks + 1] = table.concat(cur, ";")
-  for i, c in ipairs(chunks) do ns.send(table.concat({ "H", ts, i, #chunks, bind:sub(1, 30), c }, SEP)) end
+  for i, c in ipairs(chunks) do ns.send(table.concat({ "H", ts, i, #chunks, bind:sub(1, 30), c, hs, ar }, SEP)) end
 end
 
 local pendingH = {}
@@ -345,7 +366,7 @@ ns.handlers.H = function(sender, f)
   if not p or p.ts ~= ts then p = { ts = ts, got = 0, flights = {} }; pendingH[sender] = p end
   for n in (f[5] or ""):gmatch("[^;]+") do p.flights[n] = true end
   p.got = p.got + 1
-  if p.got >= total then db().hearths[sender] = { ts = ts, bind = f[4] or "", flights = p.flights }; pendingH[sender] = nil end
+  if p.got >= total then db().hearths[sender] = { ts = ts, bind = f[4] or "", flights = p.flights, hs = tonumber(f[6] or ""), ar = tonumber(f[7] or "") }; pendingH[sender] = nil end
 end
 
 local function hearthText()
@@ -355,7 +376,9 @@ local function hearthText()
   for key, h in pairs(db().hearths or {}) do
     local r = roster[short(key)]
     if key ~= me() and (not r or active(r)) then
-      hearths[#hearths + 1] = short(key) .. ": " .. (h.bind ~= "" and h.bind or "?")
+      local cd = ""
+      if h.hs then local left = (h.ts or 0) + h.hs - time(); cd = left > 0 and string.format(" (%dm)", math.ceil(left / 60)) or " (ready)" end
+      hearths[#hearths + 1] = short(key) .. ": " .. (h.bind ~= "" and h.bind or "?") .. cd
       for n in pairs(h.flights or {}) do all[n] = true end
     end
   end
@@ -437,6 +460,13 @@ ns.broadcastMore = function()
   C_Timer.After(8, function() ns.safe("quests", broadcastQuests, true) end)
   C_Timer.After(10, function() ns.safe("hearths", broadcastHearth) end)
 end
+
+local hcd = CreateFrame("Frame")
+pcall(hcd.RegisterUnitEvent, hcd, "UNIT_SPELLCAST_SUCCEEDED", "player")
+hcd:SetScript("OnEvent", function(_, _, _, _, spellID)
+  if spellID == nil or (issecretvalue and issecretvalue(spellID)) then return end   -- hidden in combat; hearths aren't cast there
+  if spellID == 8690 or spellID == 556 then C_Timer.After(3, function() ns.safe("hearths", broadcastHearth) end) end
+end)
 
 local ev = CreateFrame("Frame")
 for _, e in ipairs({ "PLAYER_LOGIN", "GUILD_ROSTER_UPDATE", "QUEST_LOG_UPDATE", "ZONE_CHANGED_NEW_AREA", "PLAYER_DEAD",
