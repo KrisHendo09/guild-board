@@ -1,0 +1,12 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "🎒  Guild Board 1.6.2: bag space and better gear sync",
+   "link": true,
+   "description": "**Bag space tracker** (thanks Blexas): type **/gb** and the guild window lists everyone's bags like [6/8/8/8/8/20], fewest slots first, so we know who needs bags.\n\nAlso: party names show in **class color** on friendly nameplates, the guild window shows when everyone's **Hearthstone** is ready, and gear sync now shares item names and stats so gear checks work.\n\n**[⬇️  Download 1.6.2](https://github.com/KrisHendo09/guild-board/releases/latest)**  or update in CurseForge, then **fully restart** WoW (new files)",
+   "image": "announce/patch_notes_1_6_2.png"
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

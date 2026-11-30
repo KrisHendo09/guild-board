@@ -1,0 +1,48 @@
+{
+ "out": "patch_notes_1_6_2.png",
+ "title": "Guild Board 1.6.2",
+ "sub": "PATCH NOTES  \u00b7  BAG SPACE, CLASS COLORS AND BETTER GEAR SYNC",
+ "rows": [
+  {
+   "label": "NEW",
+   "color": [
+    232,
+    185,
+    100
+   ],
+   "items": [
+    [
+     "Bag space",
+     "/gb lists everyone's bags, fewest slots first, so we can see who needs bags. Thanks Blexas."
+    ],
+    [
+     "Class colors",
+     "Party members' names on friendly nameplates show in their class color. /gb namecolor toggles it."
+    ],
+    [
+     "Hearth timers",
+     "The guild window shows when everyone's Hearthstone is ready."
+    ]
+   ]
+  },
+  {
+   "label": "BETTER",
+   "color": [
+    120,
+    170,
+    235
+   ],
+   "items": [
+    [
+     "Gear sync",
+     "Shares what you're wearing by name and stats, so gear checks and upgrade calls actually work."
+    ],
+    [
+     "Fixed",
+     "Gear stat messages were too long and got dropped. They fit now."
+    ]
+   ]
+  }
+ ],
+ "footer": "Update in CurseForge or the pin in #addons  \u00b7  fully restart WoW  \u00b7  /gb bug to report issues"
+}
