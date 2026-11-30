@@ -17,6 +17,7 @@ QuestClean.lua
 SoulShards.lua
 Unlocks.lua
 Social.lua
+BagSpace.lua
 Paste.lua
 Party.lua
 Tracker.lua

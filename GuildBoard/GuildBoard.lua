@@ -287,7 +287,7 @@ local function show(text)
     local parts = {}
     local S = ns.windowSections or {}
     local function add(fn) if fn then local ok2, t = pcall(fn); if ok2 and t and t ~= "" then parts[#parts + 1] = t end end end
-    add(S.shared); add(ns.needsText); add(ns.wantsText); add(S.shame); add(S.hearths)
+    add(S.shared); add(ns.needsText); add(ns.wantsText); add(S.shame); add(S.hearths); add(S.bags)
     if #parts == 0 then local ok, r = pcall(ns.rosterText or rosterText); parts[#parts + 1] = ok and r or rosterText() end   -- Social.lua missing: fall back
     parts[#parts + 1] = "\n/gb bug what happened  = bug report     Minimap: left-click Party & Upkeep, right-click menu, Shift+click Character Card"
     text = table.concat(parts, "\n")
