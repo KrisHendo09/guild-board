@@ -27,6 +27,15 @@
    "shipped": null,
    "date": "2026-11-29",
    "note": "Reported only from the dev build. The failing function cdLeft (hearth cooldown) is not in Social.lua on main or in 1.6.0/1.6.1. Handed to the addon dev chat via the Drive request note."
+  },
+  {
+   "sig": "Interface/AddOns/GuildBoard/GuildBoard.lua: guild message router reads only the first letter of two-letter kinds (BS, BI, GI, VF)",
+   "ver": "1.6.2",
+   "feature": "bagspace, gearids",
+   "status": "fixed",
+   "shipped": "1.6.3",
+   "date": "2026-11-30",
+   "note": "Hotfix. Released feature broken for everyone: the router pattern ^(%u)%^?(.*)$ sent BS and BI to the bug share handler B (junk rows in guildErrors with ver S or I), GI to the gear handler G, and VF to the version handler V (version shown as F), and the real BS, BI, GI, VF handlers never ran. Fix is 3 added lines in the router: read a one or two letter kind followed by the separator first, fall back to the old pattern. Smoke test clean, lupa repro of old versus new routing over every message kind passed. Clients on 1.6.1 and older still misfile these messages until they update."
   }
  ]
 }

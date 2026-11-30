@@ -1,0 +1,11 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Guild Board 1.6.3: bug fixes",
+   "link": true,
+   "description": "The bag space tracker and gear sharing from 1.6.2 were not reaching other guildies, so the guild window only showed your own bags. Fixed.\n\nAlso fixed: 1.6.2 users showing as version \"F\" in /gb versions.\n\nEveryone needs 1.6.3 for the bag list to fill in. Update in the CurseForge app (Push To Prod: Guild Board, https://www.curseforge.com/wow/addons/push-to-prod-guild-board) or download from GitHub, then fully restart WoW."
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

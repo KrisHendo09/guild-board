@@ -145,7 +145,9 @@ local function onMessage(prefix, msg, channel, sender)
   end
   -- the guild channel echoes our own messages back; file them under the same key everything else uses for "me"
   sender = ns.canon(sender)     -- one name per person (see ns.canon in Core.lua); also catches our own echo
-  local kind, rest = msg:match("^(%u)%^?(.*)$")
+  -- two-letter kinds (BS, BI, GI, VF) must be read whole, or they land in the one-letter B, G and V handlers
+  local kind, rest = msg:match("^(%u%u?)%^(.*)$")
+  if not kind then kind, rest = msg:match("^(%u)%^?(.*)$") end
   local f = { strsplit(SEP, rest or "") }
   if kind == "D" then
     heardThisSession[sender] = true

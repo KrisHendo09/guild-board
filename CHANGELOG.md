@@ -2,6 +2,11 @@
 
 ## Guild Board
 
+### 1.6.3 (2026-11-30)
+- Fixed: the bag space tracker, gear item IDs and compare items from 1.6.2 were never received from other guildies, so the guild window only ever showed your own bags. They sync now.
+- Fixed: 1.6.2 users showed up as version "F" in /gb versions.
+- Fixed: those same sync messages were being filed as fake bug reports.
+
 ### 1.6.2 (2026-11-29)
 - Gear sync shares item IDs per slot, bag items worth comparing (greens and up, quest reward choices) and which Guild Board pieces each client has loaded, so guildies' gear can be named and compared from the base sync.
 - Gear stats sharing (GearStats) is part of the addon now, with messages trimmed to fit the game's chat limit (long stat lines were being dropped).

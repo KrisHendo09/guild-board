@@ -1,11 +1,11 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1795995948,
+ "updated": 1796082344,
  "users": {
   "Ahh": {
    "class": "Mage",
-   "level": 13,
-   "seen": 1795974120,
+   "level": 14,
+   "seen": 1796003079,
    "version": "1.6.0"
   },
   "Bb": {
@@ -34,9 +34,9 @@
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 32,
-   "seen": 1795993692,
-   "version": "1.6.1"
+   "level": 34,
+   "seen": 1796016065,
+   "version": "1.6.2"
   },
   "Damus": {
    "class": "Shaman",
@@ -46,8 +46,8 @@
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 32,
-   "seen": 1795992471,
+   "level": 34,
+   "seen": 1796016069,
    "version": "1.6.0"
   },
   "Deadward": {
@@ -77,7 +77,7 @@
   "Jay": {
    "class": "Warlock",
    "level": 31,
-   "seen": 1795991546,
+   "seen": 1796007923,
    "version": "1.6.0"
   },
   "Kittylilith": {
@@ -88,14 +88,14 @@
   },
   "Miss": {
    "class": "Druid",
-   "level": 19,
-   "seen": 1795993569,
+   "level": 20,
+   "seen": 1795999867,
    "version": "1.6.0"
   },
   "Plsona": {
    "class": "Paladin",
-   "level": 37,
-   "seen": 1795575936,
+   "level": 38,
+   "seen": 1796010897,
    "version": "1.5.1"
   },
   "Poplock": {
