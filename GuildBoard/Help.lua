@@ -62,7 +62,7 @@ local FEATURES = {
     "Right-click the minimap button > Dungeons. Tick the ones you want and guildies see it, so it's easy to find a group." },
   { "Bag space", "The guild window lists everyone's bag sizes, fewest slots first, so you can see who needs bags.",
     "Type /gb. Each line reads like [6/8/8/8/8/20]: reagent bag, bags 1 to 4, then your backpack. 0 = empty bag slot.\n\n" ..
-    "Q quiver, S soul shard bag, H herb bag, E enchanting bag. Those don't count toward the total. Thanks Blexas.", "1.7" },
+    "Q quiver, S soul shard bag, H herb bag, E enchanting bag. Those don't count toward the total. Thanks Blexas.", "1.6" },
   { "Character Card", "Shift+click the minimap button to copy a summary of your character.",
     "Handy for pasting your gear and stats into Discord or a chat with someone helping you." },
   { "Versions and bugs", "Hover the minimap button to see if you're up to date. /gb bug if something breaks.",

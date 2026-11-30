@@ -2,7 +2,7 @@
 
 ## Guild Board
 
-### Unreleased
+### 1.6.2 (2026-11-29)
 - Gear sync shares item IDs per slot, bag items worth comparing (greens and up, quest reward choices) and which Guild Board pieces each client has loaded, so guildies' gear can be named and compared from the base sync.
 - Gear stats sharing (GearStats) is part of the addon now, with messages trimmed to fit the game's chat limit (long stat lines were being dropped).
 - **Bag space tracker (Blexas):** the guild window lists everyone's bags as [reagent/bag1/bag2/bag3/bag4/backpack] with a general-slot total, fewest first. Special bags get a letter (Q quiver, S soul, H herb, E enchanting). Offline guildies show when they were last seen.
