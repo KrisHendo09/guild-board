@@ -1,0 +1,11 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Guild Board 1.6.4: bug fixes",
+   "link": true,
+   "description": "Fixed: the Hearthstone timer threw an error when it updated in combat.\n\nFixed: the fake bug reports and \"F\" versions left behind by the 1.6.2 sync bug are cleared when you log in.\n\nUpdate in the CurseForge app (Push To Prod: Guild Board, https://www.curseforge.com/wow/addons/push-to-prod-guild-board) or download from GitHub, then fully restart WoW."
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

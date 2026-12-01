@@ -2,9 +2,9 @@
 
 ## Guild Board
 
-### Unreleased
-- Hearthstone timers no longer error in combat (the game hides cooldowns there; it now sends "unknown").
-- Clears the junk bug-report rows and "F" versions the 1.6.2 routing bug left in saved data.
+### 1.6.4 (2026-12-01)
+- Fixed: the Hearthstone timer threw an error when it updated in combat. The game hides cooldowns there, so it now sends "unknown" until you are out of combat.
+- Fixed: the fake bug reports and "F" versions the 1.6.2 sync bug left in saved data are cleared at login.
 
 ### 1.6.3 (2026-11-30)
 - Fixed: the bag space tracker, gear item IDs and compare items from 1.6.2 were never received from other guildies, so the guild window only ever showed your own bags. They sync now.

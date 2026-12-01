@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1796082344,
+ "updated": 1796168710,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -35,7 +35,7 @@
   "Daddy": {
    "class": "Shaman",
    "level": 34,
-   "seen": 1796016065,
+   "seen": 1796104075,
    "version": "1.6.2"
   },
   "Damus": {
@@ -65,8 +65,8 @@
   "Dr": {
    "class": "Priest",
    "level": 17,
-   "seen": 1795921944,
-   "version": "1.6.0"
+   "seen": 1796106113,
+   "version": "1.6.2"
   },
   "Houston": {
    "class": "Druid",

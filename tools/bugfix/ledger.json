@@ -26,7 +26,7 @@
    "status": "dev-build",
    "shipped": null,
    "date": "2026-11-29",
-   "note": "Reported only from the dev build. The failing function cdLeft (hearth cooldown) is not in Social.lua on main or in 1.6.0/1.6.1. Handed to the addon dev chat via the Drive request note."
+   "note": "Reported only from the dev build. The failing function cdLeft (hearth cooldown) is not in Social.lua on main or in 1.6.0/1.6.1. Handed to the addon dev chat via the Drive request note. 2026-12-01: cdLeft shipped in 1.6.2, so this became a released bug; see the 1.6.2 entry, fixed in 1.6.4."
   },
   {
    "sig": "Interface/AddOns/GuildBoard/GuildBoard.lua: guild message router reads only the first letter of two-letter kinds (BS, BI, GI, VF)",
@@ -36,6 +36,15 @@
    "shipped": "1.6.3",
    "date": "2026-11-30",
    "note": "Hotfix. Released feature broken for everyone: the router pattern ^(%u)%^?(.*)$ sent BS and BI to the bug share handler B (junk rows in guildErrors with ver S or I), GI to the gear handler G, and VF to the version handler V (version shown as F), and the real BS, BI, GI, VF handlers never ran. Fix is 3 added lines in the router: read a one or two letter kind followed by the separator first, fall back to the old pattern. Smoke test clean, lupa repro of old versus new routing over every message kind passed. Clients on 1.6.1 and older still misfile these messages until they update."
+  },
+  {
+   "sig": "Interface/AddOns/GuildBoard/Social.lua: attempt to compare local 'dur' (a secret number value)",
+   "ver": "1.6.2",
+   "feature": "hearths",
+   "status": "fixed",
+   "shipped": "1.6.4",
+   "date": "2026-12-01",
+   "note": "Weekly Tuesday patch. cdLeft (hearth cooldown, released in 1.6.2) compared a cooldown duration the game hides in combat. The addon dev chat committed the fix to main on 2026-11-30 (1 line in Social.lua: return unknown when issecretvalue says the value is hidden) together with a 10 line login cleanup in Core.lua repair() that removes the junk guildErrors rows (ver S or I) and F versions left by the 1.6.2 routing bug. Seen only on the maintainer's client so far, so not a hotfix. Smoke test clean before and after; a lupa repro showed the compare error on the old cdLeft and none on the new one."
   }
  ]
 }
