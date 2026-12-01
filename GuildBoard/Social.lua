@@ -323,6 +323,7 @@ end
 
 -- seconds left on Hearthstone and Astral Recall (0 = ready, "" = don't have it)
 local function cdLeft(start, dur)
+  if issecretvalue and (issecretvalue(start) or issecretvalue(dur)) then return "" end   -- hidden in combat: send "unknown"
   if not start or not dur or dur <= 1.5 or start == 0 then return 0 end
   return math.max(0, math.floor(start + dur - GetTime()))
 end

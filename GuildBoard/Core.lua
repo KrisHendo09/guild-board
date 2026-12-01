@@ -137,6 +137,16 @@ local function repair()
       for who, v in pairs(db[k]) do if (tonumber(v.ts) or 0) > 0 and v.ts < cutoff then db[k][who] = nil end end
     end
   end
+  -- 1.6.2 routing bug: two-letter messages were misfiled as bug reports ("S"/"I" versions) and versions as "F"
+  if type(db.guildErrors) == "table" then
+    for i = #db.guildErrors, 1, -1 do
+      local e = db.guildErrors[i]
+      if type(e) == "table" and (e.ver == "S" or e.ver == "I") then table.remove(db.guildErrors, i); fixed = fixed + 1 end
+    end
+  end
+  if type(db.versions) == "table" then
+    for who, v in pairs(db.versions) do if type(v) == "table" and v.v == "F" then db.versions[who] = nil end end
+  end
   -- migrations between schema versions go here, oldest first
   local from = tonumber(db.schema) or 1
   if from < 3 then db.deaths = db.deaths or {} end
