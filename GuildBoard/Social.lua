@@ -112,13 +112,19 @@ ns.rosterText = function()
 end
 
 -- ===== dings and level race =====
--- Ding alerts (popups, sound and chat lines when you or a guildie levels) are OFF until each player turns them on:
--- right-click the minimap button > Ding alerts, or /gb dings. Saved per account.
-ns.dingAlertsOn = function() return db().dingAlerts == true end
+-- Ding alerts (popups, sound and chat lines when you or a guildie levels). Toggle: right-click the minimap
+-- button > Ding alerts, or /gb dings. Saved per account. Default: OFF in the guild release, ON in Kris's own
+-- copy (the one carrying the private Lottery file).
+local function dingDefault() return ns.toggleLottery ~= nil end
+ns.dingAlertsOn = function()
+  local v = db().dingAlerts
+  if v == nil then return dingDefault() end
+  return v == true
+end
 ns.toggleDingAlerts = function()
-  local d = db()
-  d.dingAlerts = not (d.dingAlerts == true) or nil
-  print(GREEN .. "Guild Board|r ding alerts are " .. (d.dingAlerts and "ON" or "OFF"))
+  local on = not ns.dingAlertsOn()
+  db().dingAlerts = on
+  print(GREEN .. "Guild Board|r ding alerts are " .. (on and "ON" or "OFF"))
 end
 local lastLevels, baseline = {}, false
 local function checkDings()
