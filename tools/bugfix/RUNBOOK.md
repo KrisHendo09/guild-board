@@ -93,6 +93,12 @@ forum post (https://discord.com/channels/1568419835799543808/1572061287817547899
    it shipped. The addon dev chat credits requesters by name, e.g. "(thanks Blexas)". A bug you fix yourself
    from a guild report is credited the same way in your CHANGELOG line. Declined ideas get `status: declined`.
    Shipped and queued items show on the Wall of Heroes under HELPED BUILD IT; declined ones don't.
+   While a request's change is merged on main but not released yet (it sits under `## Unreleased` in the
+   CHANGELOG), set `status: pushed`; it becomes `shipped` with `version` when the release goes out.
+   Keep `date` as the day the person asked (not the day it shipped).
+   These items also feed the "Addon Requests & Pushes" thread under #guild-board (added Dec 5, 2026, Blexas asked
+   for it): `tools/requests_board.py` via `.github/workflows/requests-board.yml` edits one post there hourly and on
+   every push of `data/feedback.json` or the CHANGELOG. Pushing the file is all it takes; never post there by hand.
 4. **Clean up.** Kris approved this on Nov 22, 2026. Delete a message only when all of these hold: its text is in
    a Drive note (step 2 or an earlier day's), it is at least 12 hours old, it is not an APP/webhook post, it is not
    pinned, and it is not one of Kris's (slixx) posts from the last 24 hours. Kris's older posts do get deleted.

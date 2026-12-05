@@ -1,0 +1,41 @@
+# Keeps the "Addon Requests & Pushes" post in the #guild-board thread of the same name current:
+# who asked for what, when, and whether it is queued, pushed or shipped. Built from data/feedback.json
+# (kept by the daily bug fix patrol) and CHANGELOG.md. Edits one message in place; skips when nothing changed.
+# Secret: GUILD_BOARD (the #guild-board webhook the board already uses).
+name: Addon Requests to Discord
+on:
+  schedule:
+    - cron: '37 * * * *'
+  push:
+    branches: [main]
+    paths:
+      - data/feedback.json
+      - CHANGELOG.md
+      - tools/requests_board.py
+      - .github/workflows/requests-board.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: requests-board
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore the post id
+        uses: actions/cache@v4
+        with:
+          path: tools/out/requests_state.json
+          key: requests-post-${{ github.run_id }}
+          restore-keys: requests-post-
+      - name: Update the post
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL || secrets.GUILD_BOARD }}
+          REQUESTS_THREAD_ID: '1578668224172793998'
+        run: python tools/requests_board.py
