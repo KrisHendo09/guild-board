@@ -1,18 +1,30 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1796168710,
+ "updated": 1796514264,
  "users": {
   "Ahh": {
    "class": "Mage",
+   "level": 15,
+   "seen": 1796444892,
+   "version": "1.6.4"
+  },
+  "Babayagah": {
+   "class": "Warlock",
    "level": 14,
-   "seen": 1796003079,
-   "version": "1.6.0"
+   "seen": 1796272799,
+   "version": null
   },
   "Bb": {
    "class": "Warrior",
    "level": 36,
-   "seen": 1795886825,
+   "seen": 1796250039,
    "version": "1.6.0"
+  },
+  "Betty": {
+   "class": "Mage",
+   "level": 14,
+   "seen": 1796165483,
+   "version": null
   },
   "Bigbad": {
    "class": "Mage",
@@ -22,9 +34,9 @@
   },
   "Blexas": {
    "class": "Hunter",
-   "level": 29,
-   "seen": 1795583749,
-   "version": "1.6.0"
+   "level": 32,
+   "seen": 1796455107,
+   "version": "1.6.4"
   },
   "Bubblegum": {
    "class": "Rogue",
@@ -36,7 +48,7 @@
    "class": "Shaman",
    "level": 34,
    "seen": 1796104075,
-   "version": "1.6.2"
+   "version": null
   },
   "Damus": {
    "class": "Shaman",
@@ -47,26 +59,32 @@
   "Datcat": {
    "class": "Paladin",
    "level": 34,
-   "seen": 1796016069,
+   "seen": 1796176922,
    "version": "1.6.0"
   },
   "Deadward": {
    "class": "Priest",
-   "level": 10,
-   "seen": 1795586129,
-   "version": "1.6.0"
+   "level": 18,
+   "seen": 1796453204,
+   "version": "1.6.4"
   },
   "Doggie": {
    "class": "Warrior",
-   "level": 19,
-   "seen": 1795582186,
-   "version": "1.6.0"
+   "level": 21,
+   "seen": 1796452775,
+   "version": "1.6.4"
   },
   "Dr": {
    "class": "Priest",
-   "level": 17,
-   "seen": 1796106113,
-   "version": "1.6.2"
+   "level": 19,
+   "seen": 1796455435,
+   "version": "1.6.4"
+  },
+  "Goldie": {
+   "class": "Warrior",
+   "level": 4,
+   "seen": 1796268849,
+   "version": null
   },
   "Houston": {
    "class": "Druid",
@@ -77,14 +95,14 @@
   "Jay": {
    "class": "Warlock",
    "level": 31,
-   "seen": 1796007923,
+   "seen": 1796092187,
    "version": "1.6.0"
   },
   "Kittylilith": {
    "class": "Druid",
-   "level": 20,
-   "seen": 1795499133,
-   "version": "1.6.0"
+   "level": 21,
+   "seen": 1796455050,
+   "version": "1.6.4"
   },
   "Miss": {
    "class": "Druid",
@@ -94,9 +112,9 @@
   },
   "Plsona": {
    "class": "Paladin",
-   "level": 38,
-   "seen": 1796010897,
-   "version": "1.5.1"
+   "level": 41,
+   "seen": 1796448148,
+   "version": "1.6.4"
   },
   "Poplock": {
    "class": "Warlock",
@@ -125,8 +143,8 @@
   "Yapper": {
    "class": "Rogue",
    "level": 10,
-   "seen": 1794709691,
-   "version": null
+   "seen": 1796442745,
+   "version": "1.6.4"
   }
  }
 }
