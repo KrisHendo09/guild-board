@@ -367,6 +367,8 @@ SlashCmdList["GUILDBOARD"] = function(arg)
     ns.syncGuild()
   elseif cmd == "shards" or cmd == "shard" then
     if ns.shardsCmd then ns.shardsCmd() end
+  elseif cmd == "dings" or cmd == "ding" then
+    if ns.toggleDingAlerts then ns.toggleDingAlerts() end
   elseif cmd == "namecolor" or cmd == "namecolors" then
     if ns.nameColorCmd then ns.nameColorCmd() end
   elseif cmd == "help" or cmd == "new" or cmd == "whatsnew" then

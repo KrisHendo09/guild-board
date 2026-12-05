@@ -112,12 +112,20 @@ ns.rosterText = function()
 end
 
 -- ===== dings and level race =====
+-- Ding alerts (popups, sound and chat lines when you or a guildie levels) are OFF until each player turns them on:
+-- right-click the minimap button > Ding alerts, or /gb dings. Saved per account.
+ns.dingAlertsOn = function() return db().dingAlerts == true end
+ns.toggleDingAlerts = function()
+  local d = db()
+  d.dingAlerts = not (d.dingAlerts == true) or nil
+  print(GREEN .. "Guild Board|r ding alerts are " .. (d.dingAlerts and "ON" or "OFF"))
+end
 local lastLevels, baseline = {}, false
 local function checkDings()
   if ns.featureOff("dings") then return end
   for nm, r in pairs(roster) do
     local old = lastLevels[nm]
-    if baseline and old and r.level > old and nm ~= short(me()) then
+    if baseline and old and r.level > old and nm ~= short(me()) and ns.dingAlertsOn() then
       local msg = nm .. " hit " .. r.level .. "!"
       local extra = ns.unlockText and ns.unlockText(r.classFile or r.class, math.max(old, r.level - 1), r.level, false)  -- newest level only, so a multi-level jump stays one short line
       if extra then msg = msg .. " " .. extra end

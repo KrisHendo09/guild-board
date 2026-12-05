@@ -48,7 +48,8 @@ local FEATURES = {
     "It asks once before doing anything, and never drops a quest that's already complete.", "1.6" },
   { "Ding popups", "When you or a guildie levels, it shows the new spells and class quests that opened up.",
     "Level up and a popup names the key spells now waiting at your trainer and any class quest that just opened.\n\n" ..
-    "When a guildie dings, their popup shows the same for their class. Levels are WoW Forever's.", "1.6" },
+    "When a guildie dings, their popup shows the same for their class. Levels are WoW Forever's.\n\n" ..
+    "Off until you turn it on: right-click the minimap button > Ding alerts, or type /gb dings.", "1.6" },
   { "Soul Shard button", "Warlocks: a small box that deletes one Soul Shard per click.",
     "Shows for warlocks carrying shards. Click \"Delete 1 shard\" to destroy one (the game allows one per click). Not in combat.\n\n" ..
     "Drag the box to move it. The X hides it until you log in again. Not a warlock? /gb shards turns it on to try it.", "1.6" },

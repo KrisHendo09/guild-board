@@ -76,6 +76,7 @@ ev:RegisterEvent("PLAYER_LEVEL_UP")
 ev:SetScript("OnEvent", function(_, _, level)
   ns.safe("dings", function()
     if ns.featureOff and ns.featureOff("dings") then return end
+    if ns.dingAlertsOn and not ns.dingAlertsOn() then return end
     level = tonumber(level) or UnitLevel("player")
     local _, cls = UnitClass("player")
     local txt = ns.unlockText(cls, level - 1, level, true)

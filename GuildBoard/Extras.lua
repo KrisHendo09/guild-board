@@ -384,6 +384,7 @@ local function toggleMenu(anchor)
       { "Sync guild", function() if ns.syncGuild then ns.syncGuild() end end },
       { "Guild quests & flights", function() SlashCmdList["GUILDBOARD"]("") end },
       { "Auto-roll", function() if ns.toggleAutoRoll then ns.toggleAutoRoll() end end, "auto" },
+      { "Ding alerts", function() if ns.toggleDingAlerts then ns.toggleDingAlerts() end end, "ding" },
       { "What's in Guild Board", function() if ns.toggleHelp then ns.toggleHelp() end end },
     }
     if ns.togglePlan then table.insert(items, 1, { "To-Do List", function() ns.togglePlan() end }) end
@@ -396,9 +397,11 @@ local function toggleMenu(anchor)
       b:SetSize(154, 22); b:SetPoint("TOP", 0, -8 - (i - 1) * 26); b:SetText(it[1])
       b:SetScript("OnClick", function() menu:Hide(); local ok, err = pcall(it[2]); if not ok then print("Guild Board: " .. tostring(err)) end end)
       if it[3] == "auto" then menu.autoBtn = b end
+      if it[3] == "ding" then menu.dingBtn = b end
     end
     menu:SetScript("OnShow", function()
       if menu.autoBtn and ns.autoRollOn then menu.autoBtn:SetText(ns.autoRollOn() and "Auto-roll: ON" or "Auto-roll: OFF") end
+      if menu.dingBtn and ns.dingAlertsOn then menu.dingBtn:SetText(ns.dingAlertsOn() and "Ding alerts: ON" or "Ding alerts: OFF") end
     end)
     tinsert(UISpecialFrames, "GuildBoardMenu")
   end

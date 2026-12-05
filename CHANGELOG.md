@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Ding alerts (the popup, sound and chat line when you or a guildie levels) are now off until you turn them on: right-click the minimap button > Ding alerts, or /gb dings.
 - Auto-roll: recipes, formulas and patterns are always left for you to roll, and crafting materials (trade goods, gems, reagents) get Greed instead of Pass.
 
 ## Guild Board
