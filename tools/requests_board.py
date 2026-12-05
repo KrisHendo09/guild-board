@@ -21,6 +21,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.join(HERE, '..')
 STATE = os.path.join(HERE, 'out', 'requests_state.json')
 SHIPPED_SHOWN = 15
+STATE_V = 2  # bump to force a fresh post (e.g. to change the poster name), old one is deleted
 COLORS = {'queued': 0xE0A030, 'pushed': 0x3B82F6, 'shipped': 0x2EB872}
 
 
@@ -112,10 +113,11 @@ def main():
     try: state = json.load(open(STATE))
     except Exception: state = {}
     mid = state.get('message_id')
-    if mid and state.get('hash') == digest:
+    fresh = state.get('v') != STATE_V
+    if mid and not fresh and state.get('hash') == digest:
         print('UNCHANGED', mid); return
     data = json.dumps(body).encode()
-    if mid:
+    if mid and not fresh:
         try:
             http(f'{hook}/messages/{mid}?thread_id={thread}', data, 'PATCH')
             print('EDITED', mid)
@@ -126,13 +128,14 @@ def main():
     else:
         mid_new = None
     if not mid_new:
+        data = json.dumps(dict(body, username='Guild Board')).encode()
         mid_new = http(f'{hook}?wait=true&thread_id={thread}', data, 'POST').get('id')
         print('POSTED', mid_new)
         if mid and mid != mid_new:
             try: http(f'{hook}/messages/{mid}?thread_id={thread}', None, 'DELETE'); print('DELETED_OLD', mid)
             except urllib.error.HTTPError as e: print('OLD_NOT_DELETED', e.code)
     os.makedirs(os.path.dirname(STATE), exist_ok=True)
-    json.dump({'message_id': mid_new, 'hash': digest}, open(STATE, 'w'))
+    json.dump({'message_id': mid_new, 'hash': digest, 'v': STATE_V}, open(STATE, 'w'))
 
 
 if __name__ == '__main__':
