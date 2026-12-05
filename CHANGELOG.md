@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Auto-roll: recipes, formulas and patterns are always left for you to roll, and crafting materials (trade goods, gems, reagents) get Greed instead of Pass.
+
 ## Guild Board
 
 ### 1.6.4 (2026-12-01)

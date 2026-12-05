@@ -2,6 +2,8 @@
 --   When ON, group loot rolls get handled for you:
 --     Bind on Equip            -> left alone, you roll yourself (they sell on the AH)
 --     Quest items              -> left alone
+--     Recipes / formulas / patterns -> left alone (any profession)
+--     Crafting materials (trade goods, gems, reagents) -> Greed, never Pass
 --     Gear you can Need that is an upgrade (or could be tank/healer swap gear) -> left alone so you can Need it
 --     Other gear               -> Greed
 --     Everything else          -> Pass
@@ -23,7 +25,7 @@ ns.toggleAutoRoll = function()
   local s, me = store(), ns.me()
   s[me] = not (s[me] == true) or nil
   if s[me] and SetCVar then SetCVar("autoLootDefault", "1") end
-  print(GREEN .. "Guild Board|r auto-roll is " .. (s[me] and "ON" .. GRAY .. " (BoE, quest items and upgrades stay manual; Greed other gear, Pass the rest)|r" or "OFF"))
+  print(GREEN .. "Guild Board|r auto-roll is " .. (s[me] and "ON" .. GRAY .. " (BoE, quest items, recipes and upgrades stay manual; Greed other gear and crafting mats, Pass the rest)|r" or "OFF"))
 end
 
 local function info(link)
@@ -47,6 +49,11 @@ local function decide(rollID)
   local classID, equipLoc = instant(link)
   if bindType == 2 or (not bop and (classID == 2 or classID == 4) and bindType ~= 1) then return nil, "BoE, your call" end
   if classID == 12 or bindType == 4 then return nil, "quest item" end
+  if classID == 9 then return nil, "recipe, your call" end
+  if classID == 7 or classID == 3 or classID == 5 then   -- trade goods, gems, reagents: crafting mats, never Pass
+    if canGreed then return GREED, "crafting material" end
+    return nil, "crafting material, your call"
+  end
   if (quality or 0) >= 4 then return nil, "epic, your call" end
   local gear = (classID == 2 or classID == 4) and equipLoc and equipLoc ~= "" and equipLoc ~= "INVTYPE_NON_EQUIP_IGNORE"
   if gear then
