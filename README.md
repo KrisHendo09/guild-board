@@ -115,6 +115,7 @@ No commands needed for most of it. It works through tooltips and one minimap but
 
 - When you zone into a dungeon, a quick check of empty gear slots in your group.
 - If a friend has a newer version, it tells you once so you know to update.
+- Notes for offline guildies: `/gb tell Kris thanks for the bags!` and Kris gets a popup the next time they log in (right away if they're online). You get a chat line when they read it. `/gb tell` on its own lists your notes still waiting. Notes pass through guildies' addons until delivered, so keep secrets for whispers. They expire after 14 days.
 
 **Commands, if you want them**
 - `/gb note <text>` and `/gb spec <text>` set your note and spec.
@@ -138,7 +139,7 @@ Start fishing and Fish Focus does the rest. It turns the game sound up and mutes
 
 Guild Board only talks over the game's guild addon channel, so only your guild sees it.
 It shares level, class, spec, item level per gear slot, zone, professions, known recipes, your note, your needs and
-dungeon flags, your quest list, your deaths, your hearth location and known flight paths, and the text of any
+dungeon flags, your quest list, your deaths, your hearth location and known flight paths, any notes you leave with `/gb tell`, and the text of any
 Guild Board error (so bugs reach the maintainer). It never shares gold or bags. None of these addons contact the internet.
 
 ## Want to help?

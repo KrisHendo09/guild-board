@@ -18,6 +18,7 @@ SoulShards.lua
 Unlocks.lua
 Social.lua
 BagSpace.lua
+Notes.lua
 GearStats.lua
 GearIds.lua
 Paste.lua
