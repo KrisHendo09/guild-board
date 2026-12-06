@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1796514264,
+ "updated": 1796600654,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -22,8 +22,8 @@
   },
   "Betty": {
    "class": "Mage",
-   "level": 14,
-   "seen": 1796165483,
+   "level": 23,
+   "seen": 1796591580,
    "version": null
   },
   "Bigbad": {
@@ -35,7 +35,7 @@
   "Blexas": {
    "class": "Hunter",
    "level": 32,
-   "seen": 1796455107,
+   "seen": 1796596244,
    "version": "1.6.4"
   },
   "Bubblegum": {
@@ -46,9 +46,9 @@
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 34,
-   "seen": 1796104075,
-   "version": null
+   "level": 35,
+   "seen": 1796597629,
+   "version": "1.6.4"
   },
   "Damus": {
    "class": "Shaman",
@@ -58,26 +58,26 @@
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 34,
-   "seen": 1796176922,
+   "level": 35,
+   "seen": 1796596694,
    "version": "1.6.0"
   },
   "Deadward": {
    "class": "Priest",
    "level": 18,
-   "seen": 1796453204,
+   "seen": 1796593698,
    "version": "1.6.4"
   },
   "Doggie": {
    "class": "Warrior",
-   "level": 21,
-   "seen": 1796452775,
+   "level": 22,
+   "seen": 1796595893,
    "version": "1.6.4"
   },
   "Dr": {
    "class": "Priest",
    "level": 19,
-   "seen": 1796455435,
+   "seen": 1796534089,
    "version": "1.6.4"
   },
   "Goldie": {
@@ -95,13 +95,13 @@
   "Jay": {
    "class": "Warlock",
    "level": 31,
-   "seen": 1796092187,
-   "version": "1.6.0"
+   "seen": 1796583708,
+   "version": "1.6.4"
   },
   "Kittylilith": {
    "class": "Druid",
-   "level": 21,
-   "seen": 1796455050,
+   "level": 22,
+   "seen": 1796541981,
    "version": "1.6.4"
   },
   "Miss": {
@@ -112,8 +112,8 @@
   },
   "Plsona": {
    "class": "Paladin",
-   "level": 41,
-   "seen": 1796448148,
+   "level": 42,
+   "seen": 1796596769,
    "version": "1.6.4"
   },
   "Poplock": {
@@ -137,13 +137,13 @@
   "Tauren": {
    "class": "Shaman",
    "level": 12,
-   "seen": 1795987894,
+   "seen": 1796578553,
    "version": "1.6.0"
   },
   "Yapper": {
    "class": "Rogue",
    "level": 10,
-   "seen": 1796442745,
+   "seen": 1796573950,
    "version": "1.6.4"
   }
  }
