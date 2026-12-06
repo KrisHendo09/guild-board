@@ -101,7 +101,7 @@ ns.learnNames = learnNames
 -- ===== saved data repair and migration =====
 local SHAPES = { members = "table", needs = "table", crafts = "table", myNeeds = "table", myCrafts = "table", gear = "table",
   wants = "table", myWants = "table", quests = "table", deaths = "table", hearths = "table", myFlights = "table",
-  errors = "table", guildErrors = "table", killswitch = "table", switchLog = "table", myNote = "string", mySpec = "string", mmAngle = "number", schema = "number" }
+  errors = "table", guildErrors = "table", killswitch = "table", switchLog = "table", notes = "table", notesSeen = "table", myNote = "string", mySpec = "string", mmAngle = "number", schema = "number" }
 
 local function repair()
   if type(GuildBoardDB) ~= "table" then GuildBoardDB = {} end

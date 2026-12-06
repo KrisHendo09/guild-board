@@ -6,6 +6,7 @@
 --   /gb run         after a dungeon or raid: damage, healing and damage taken for the group
 --   /gb run last    the same, for the last fight only
 --   /gb sync        ask everyone online to resend
+--   /gb tell name text  leave a guildie a note they see when they next log in (Notes.lua)
 --   /gb bug what happened   bug report to copy into Discord or GitHub
 --   /gb disable feature     officers only: switch a broken feature off for the guild (/gb enable to undo)
 -- Also shares spec and average item level. Shares nothing about gold or bags.
@@ -159,7 +160,7 @@ local function onMessage(prefix, msg, channel, sender)
   elseif kind == "R" then
     shareKnown()
   elseif ns.handlers and ns.handlers[kind] then
-    local FEATURE = { N = "needs", C = "crafts", G = "upgrades", W = "dungeons", Q = "quests", K = "deaths", H = "hearths", V = "version", X = "killswitch", B = "bugshare", O = "lottery" }
+    local FEATURE = { N = "needs", C = "crafts", G = "upgrades", W = "dungeons", Q = "quests", K = "deaths", H = "hearths", V = "version", X = "killswitch", B = "bugshare", O = "lottery", LN = "notes", LR = "notes", LD = "notes" }
     if ns.safe then ns.safe(FEATURE[kind] or ("msg-" .. kind), ns.handlers[kind], sender, f) else pcall(ns.handlers[kind], sender, f) end
   end
 end
@@ -361,8 +362,10 @@ SlashCmdList["GUILDBOARD"] = function(arg)
   elseif cmd == "clearbugs" then
     ns.clearErrors(); print("|cff33ff99Guild Board|r: error log cleared.")
   elseif cmd == "disable" or cmd == "enable" then
-    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck")
+    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck, notes")
     else ns.setFeature(rest:lower(), cmd == "enable") end
+  elseif cmd == "tell" then
+    if ns.notesCmd then ns.notesCmd(rest) end
   elseif cmd == "sync" then
     ns.syncGuild()
   elseif cmd == "shards" or cmd == "shard" then
