@@ -4,6 +4,11 @@
 --   At a mailbox, a "Send needs" button fills in a mail to whoever needs what you are carrying. You still click Send.
 --   Open your profession window once and guildies' tooltips show you as a crafter of everything you know how to make.
 -- Your needs count down by themselves as the items land in your bags, and clear at zero.
+--
+-- Dec 5 2026: the needs part (Alt+click, "Guild needs" tooltip lines, the mailbox button) is switched off.
+-- Kris: nobody in the guild used it. Flip NEEDS_ON to bring it back. Crafters and the version check stay on.
+-- Saved needs data is left alone so old saves still load.
+local NEEDS_ON = false
 
 local _, ns = ...
 ns.handlers = ns.handlers or {}
@@ -48,6 +53,7 @@ end
 
 local lastSent
 local function broadcastNeeds(force)
+  if not NEEDS_ON then return end
   local s = needsString()
   if not force and s == lastSent then return end
   lastSent = s
@@ -231,15 +237,14 @@ local function addLines(tip, id)
   tip.gbDone = id
   local self = me()
   local needers, makers = {}, {}
-  if ns.featureOff("needs") then db().needs = db().needs end
-  for who, n in pairs(ns.featureOff("needs") and {} or db().needs) do
+  for who, n in pairs((ns.featureOff("needs") or not NEEDS_ON) and {} or db().needs) do
     local left = n.items and n.items[id]
     if left and left > 0 and who ~= self then needers[#needers + 1] = short(who) .. " " .. left end
   end
   for who, c in pairs(ns.featureOff("crafts") and {} or db().crafts) do
     if c.items and c.items[id] and who ~= self then makers[#makers + 1] = short(who) end
   end
-  local mineLeft = myRemaining()[id]
+  local mineLeft = NEEDS_ON and myRemaining()[id] or nil
   local extra = {}
   for _, x in ipairs(ns.tipExtras or {}) do
     local ok, lines = ns.safe(x[1], x[2], id)
@@ -250,7 +255,7 @@ local function addLines(tip, id)
   if mineLeft then tip:AddLine(BLUE .. "You need:|r " .. mineLeft .. GRAY .. "  (Alt+click to change)|r", 1, 1, 1) end
   for _, l in ipairs(extra) do tip:AddLine(l, 1, 1, 1, true) end
   if #makers > 0 then table.sort(makers); tip:AddLine(GOLD .. "Guild can make:|r " .. table.concat(makers, ", "), 1, 1, 1, true) end
-  if not mineLeft and IsAltKeyDown and IsAltKeyDown() then tip:AddLine(GRAY .. "Alt+click: I need this (Guild Board)|r") end
+  if NEEDS_ON and not mineLeft and IsAltKeyDown and IsAltKeyDown() then tip:AddLine(GRAY .. "Alt+click: I need this (Guild Board)|r") end
   tip:Show()
 end
 
@@ -287,7 +292,7 @@ end
 ns.askNeed = askNeed
 
 local function hookClicks()
-  if HandleModifiedItemClick then
+  if NEEDS_ON and HandleModifiedItemClick then
     hooksecurefunc("HandleModifiedItemClick", function(link)
       if IsAltKeyDown() and not IsShiftKeyDown() and not IsControlKeyDown() and link then pcall(askNeed, link) end
     end)
@@ -355,6 +360,7 @@ end
 local mailButton
 local function refreshMailButton()
   if not mailButton then return end
+  if not NEEDS_ON then mailButton:Hide(); return end
   local who, id, left = needMatch()
   if not who then mailButton:Hide(); return end
   mailButton:SetText("Give " .. short(who) .. " " .. itemName(id))
@@ -363,7 +369,7 @@ local function refreshMailButton()
 end
 ns.refreshNeedsMailButton = refreshMailButton
 local function makeMailButton()
-  if mailButton or not SendMailFrame then return end
+  if not NEEDS_ON or mailButton or not SendMailFrame then return end
   -- sits just outside the mail window's top right corner, where the stock mail UI can't cover it
   mailButton = CreateFrame("Button", "GuildBoardMailButton", SendMailFrame, "UIPanelButtonTemplate")
   mailButton:SetSize(110, 24)

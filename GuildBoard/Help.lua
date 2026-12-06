@@ -8,16 +8,10 @@ local GOLD, GRAY, GREEN, WHITE = "|cffffd100", "|cff9d9d9d", "|cff33ff99", "|cff
 
 -- new = this feature arrived (or changed a lot) in that version; it gets a NEW tag while you're on that version
 local FEATURES = {
-  { "Item tooltips", "See who in the guild needs an item, can make it, or would use it.",
+  { "Item tooltips", "See who in the guild can make an item or would use it.",
     "Hover any item. Guild Board adds lines to the tooltip:\n\n" ..
-    "- Guild needs: who asked for it and how many.\n- Crafters: who in the guild can make it.\n- Upgrade for: guildies who would wear it.\n\n" ..
+    "- Crafters: who in the guild can make it.\n- Upgrade for: guildies who would wear it.\n\n" ..
     "Crafters show up after that person opens their profession window once." },
-  { "I need this (Alt+click)", "Alt+click any item to tell the guild you need it.",
-    "Alt+click an item in your bags, a chat link, the auction house or a recipe. A box asks how many.\n\n" ..
-    "Guildies see it on that item's tooltip. Your need counts down by itself as the items land in your bags, and clears at zero." },
-  { "Send needs (mailbox)", "At a mailbox, one button fills in a mail to whoever needs what you carry.",
-    "Open a mailbox. If you carry something a guildie asked for, a button shows \"Give <name> <item>\".\n\n" ..
-    "Click it and the mail is filled in for you. Nothing goes out until you click Send yourself.", "1.6" },
   { "Party & Upkeep", "Left-click the minimap button. Your to-fix list and your group's quests.",
     "Left-click the Guild Board minimap button to open it. Four tabs:\n\n" ..
     "- Personal: repairs, empty gear slots, full bags, trainer visits, quests to turn in.\n" ..

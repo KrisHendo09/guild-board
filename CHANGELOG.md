@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- Removed "I need this": Alt+click item needs, the "Guild needs" tooltip lines and the mailbox Send needs button are gone. Nobody was using them.
 - Ding alerts (the popup, sound and chat line when you or a guildie levels) are now off by default; turn them on with: right-click the minimap button > Ding alerts, or /gb dings.
 - Auto-roll: recipes, formulas and patterns are always left for you to roll, and crafting materials (trade goods, gems, reagents) get Greed instead of Pass.
 
