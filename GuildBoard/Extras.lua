@@ -381,6 +381,7 @@ local function toggleMenu(anchor)
       { "Weapon swap", function() if ns.toggleSwap then ns.toggleSwap() end end },
       { "Guild Lottery", function() if ns.toggleLottery then ns.toggleLottery() end end },
       { "Dungeons", function() togglePicker(anchor) end },
+      { "Notes", function() if ns.toggleNotes then ns.toggleNotes() end end },
       { "Sync guild", function() if ns.syncGuild then ns.syncGuild() end end },
       { "Guild quests & flights", function() SlashCmdList["GUILDBOARD"]("") end },
       { "Auto-roll", function() if ns.toggleAutoRoll then ns.toggleAutoRoll() end end, "auto" },

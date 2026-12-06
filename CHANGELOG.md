@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Notes window:** right-click the minimap button > Notes. Pick a guildie (green = online), type, Send. It shows your back-and-forth with them like an offline chat, marks your notes waiting or read, and an incoming note has a Reply button.
 - **Notes for offline guildies:** `/gb tell <name> <note>` leaves a guildie a note. They get a popup the next time they log in (right away if they're online), and you get a chat line when they read it. Guildies' addons carry the note until it's delivered; it expires after 14 days. `/gb tell` on its own lists your notes still waiting. Officers can switch it off with `/gb disable notes`.
 - Removed "I need this": Alt+click item needs, the "Guild needs" tooltip lines and the mailbox Send needs button are gone. Nobody was using them.
 - Ding alerts (the popup, sound and chat line when you or a guildie levels) are now off by default; turn them on with: right-click the minimap button > Ding alerts, or /gb dings.

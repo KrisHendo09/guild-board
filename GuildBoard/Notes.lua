@@ -2,6 +2,8 @@
 --   /gb tell Kris thanks for the bags!   leaves Kris a note. If Kris is online it pops up now; if not, it pops up
 --                                        the next time Kris logs in.
 --   /gb tell                             lists your notes that haven't been delivered yet.
+--   Minimap button > right-click > Notes: pick a guildie, type, Send. The window shows your back-and-forth with them
+--   like an offline chat, and a note you receive has a Reply button.
 -- How it gets there: the note goes out on the guild addon channel and every guildie online with Guild Board keeps a
 -- copy (this is how the roster already reaches people who were offline). When Kris logs in, Kris's addon asks
 -- "any notes for me?" (LR), whoever holds one sends it again (LN) after a short random wait so only one copy goes
@@ -28,8 +30,18 @@ local function db()
   local d = ns.db()
   d.notes = type(d.notes) == "table" and d.notes or {}           -- [id] = { to, from, ts, text, pushed }
   d.notesSeen = type(d.notesSeen) == "table" and d.notesSeen or {} -- [id] = time it was delivered (so re-sends are ignored)
+  d.notesLog = type(d.notesLog) == "table" and d.notesLog or {}    -- [guildie] = { { from, text, ts }, ... } this copy's chat with them
   return d
 end
+local LOG_KEEP = 30        -- lines kept per guildie
+local function logLine(with, from, text, ts)
+  local d = db()
+  local t = type(d.notesLog[with]) == "table" and d.notesLog[with] or {}
+  t[#t + 1] = { from = from, text = text, ts = ts }
+  while #t > LOG_KEEP do table.remove(t, 1) end
+  d.notesLog[with] = t
+end
+
 local function me() return ns.me() end
 
 -- ===== pure helpers (no game calls, so they can be tested) =====
@@ -118,29 +130,68 @@ end
 local inbox, flushing, lastArrival = {}, false, 0
 local GATHER = 4           -- seconds of quiet before the popup shows
 
-StaticPopupDialogs["GUILDBOARD_NOTE"] = {
-  text = "%s", button1 = OKAY or "OK",
-  timeout = 0, whileDead = true, hideOnEscape = true, preferredIndex = 3,
-}
+-- shared look for the two windows
+local function panel(name, w, h)
+  local f = CreateFrame("Frame", name, UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  f:SetSize(w, h); f:SetPoint("CENTER", 0, 120); f:SetFrameStrata("DIALOG"); f:SetToplevel(true)
+  f:SetClampedToScreen(true); f:EnableMouse(true); f:SetMovable(true); f:RegisterForDrag("LeftButton")
+  f:SetScript("OnDragStart", f.StartMoving); f:SetScript("OnDragStop", f.StopMovingOrSizing)
+  if f.SetBackdrop then
+    f:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 14,
+      insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+    f:SetBackdropColor(0.06, 0.05, 0.04, 0.96); f:SetBackdropBorderColor(0.9, 0.72, 0.4, 0.95)
+  end
+  tinsert(UISpecialFrames, name)
+  f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge"); f.title:SetPoint("TOPLEFT", 14, -12)
+  local x = CreateFrame("Button", nil, f, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", -2, -2)
+  f:Hide()
+  return f
+end
+
+-- incoming notes: one window per login's worth, with Reply
+local reader
+local function showReader(list)
+  if not reader then
+    reader = panel("GuildBoardNoteReader", 360, 200)
+    reader.body = reader:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
+    reader.body:SetPoint("TOPLEFT", 16, -40); reader.body:SetWidth(328); reader.body:SetJustifyH("LEFT"); reader.body:SetJustifyV("TOP")
+    reader.body:SetSpacing(2)
+    reader.reply = CreateFrame("Button", nil, reader, "UIPanelButtonTemplate"); reader.reply:SetSize(150, 24)
+    reader.reply:SetPoint("BOTTOMLEFT", 14, 12)
+    reader.ok = CreateFrame("Button", nil, reader, "UIPanelButtonTemplate"); reader.ok:SetSize(80, 24)
+    reader.ok:SetPoint("BOTTOMRIGHT", -14, 12); reader.ok:SetText(OKAY or "OK")
+    reader.ok:SetScript("OnClick", function() reader:Hide() end)
+  end
+  local L = {}
+  for i, n in ipairs(list) do
+    if i > 1 then L[#L + 1] = "" end
+    L[#L + 1] = GREEN .. ns.display(n.from) .. "|r " .. GRAY .. "(" .. ns.notesAge(n.ts) .. ")|r"
+    L[#L + 1] = n.text
+  end
+  reader.title:SetText(GOLD .. (#list == 1 and "A note from the guild" or (#list .. " notes from the guild")) .. "|r")
+  reader.body:SetText(table.concat(L, "\n"))
+  reader:SetHeight(math.max(140, (reader.body:GetStringHeight() or 60) + 90))
+  local last = list[#list].from
+  reader.reply:SetText("Reply to " .. ns.display(last))
+  reader.reply:SetScript("OnClick", function() reader:Hide(); if ns.openNotes then ns.openNotes(last) end end)
+  reader:Show()
+end
 
 local function flush()
   flushing = false
   if #inbox == 0 then return end
   table.sort(inbox, function(a, b) return a.ts < b.ts end)
-  local L = { GOLD .. (#inbox == 1 and "A note from the guild" or (#inbox .. " notes from the guild")) .. "|r" }
-  for _, n in ipairs(inbox) do
-    L[#L + 1] = ""
-    L[#L + 1] = GREEN .. ns.display(n.from) .. "|r " .. GRAY .. "(" .. ns.notesAge(n.ts) .. ")|r"
-    L[#L + 1] = n.text
-  end
+  local list = inbox
   inbox = {}
-  if StaticPopup_Show then StaticPopup_Show("GUILDBOARD_NOTE", table.concat(L, "\n")) end
+  showReader(list)
+  if ns.refreshNotes then ns.refreshNotes() end
   if PlaySound and SOUNDKIT and SOUNDKIT.TELL_MESSAGE then pcall(PlaySound, SOUNDKIT.TELL_MESSAGE) end
 end
 
 local function deliver(n)
   local d = db()
   d.notesSeen[n.id] = time(); d.notes[n.id] = nil
+  logLine(n.from, n.from, n.text, n.ts)
   -- also in chat, so it's still there after the popup is closed
   print(GREEN .. "Guild Board|r: note from " .. ns.display(n.from) .. " (" .. ns.notesAge(n.ts) .. "): " .. n.text)
   inbox[#inbox + 1] = n
@@ -186,6 +237,8 @@ ns.handlers.LD = function(sender, f)
   if n and n.to ~= ns.canon(sender) then return end
   if n and n.from == me() then
     print(GREEN .. "Guild Board|r: " .. ns.display(n.to) .. " got your note.")
+    for _, l in ipairs(db().notesLog[n.to] or {}) do if l.id == id then l.read = true end end
+    if ns.refreshNotes then ns.refreshNotes() end
   end
   d.notes[id] = nil
   d.notesSeen[id] = time()
@@ -240,19 +293,16 @@ local function listMine()
   for _, n in ipairs(mine) do print("  to " .. ns.display(n.to) .. " " .. GRAY .. "(" .. ns.notesAge(n.ts) .. ")|r: " .. n.text) end
 end
 
-ns.notesCmd = function(rest)
-  if ns.featureOff and ns.featureOff("notes") then
-    print(GREEN .. "Guild Board|r: notes are switched off for now."); return
-  end
-  local typed, text = (rest or ""):match("^(%S+)%s+(.+)$")
-  if not typed then listMine(); return end
+-- send a note; returns true when it went out, or false plus the reason
+local function sendTo(typed, text)
+  if ns.featureOff and ns.featureOff("notes") then return false, "Notes are switched off for now." end
   local to = rosterName(typed)
-  if not to then print(GREEN .. "Guild Board|r: nobody called " .. typed .. " in the guild."); return end
-  if to == me() then print(GREEN .. "Guild Board|r: that's you. Try a sticky note."); return end
+  if not to then return false, "Nobody called " .. tostring(typed) .. " in the guild." end
+  if to == me() then return false, "That's you. Try a sticky note." end
   text = ns.notesCleanText(text)
-  if text == "" then listMine(); return end
+  if text == "" then return false, "Type a note first." end
   if countWhere(function(x) return x.from == me() end) >= MAX_WAITING then
-    print(GREEN .. "Guild Board|r: you already have " .. MAX_WAITING .. " notes waiting. They go out as people log in."); return
+    return false, "You already have " .. MAX_WAITING .. " notes waiting. They go out as people log in."
   end
   local ts = time()
   sentThisSession = sentThisSession + 1
@@ -260,9 +310,160 @@ ns.notesCmd = function(rest)
   db().notes[id] = { to = to, from = me(), ts = ts, text = text, pushed = ts }
   recentlyHeard[id] = GetTime()
   sendNote(id, db().notes[id])
+  logLine(to, me(), text, ts)
+  local log = db().notesLog[to]; log[#log].id = id
   local where = isOnline(to) and "They're online, so it's on its way now." or "They'll see it next time they log in."
   print(GREEN .. "Guild Board|r: note for " .. ns.display(to) .. " sent. " .. where .. GRAY .. " (Guildies' addons carry it until then, so don't put secrets in it.)|r")
+  return true
 end
+
+ns.notesCmd = function(rest)
+  local typed, text = (rest or ""):match("^(%S+)%s+(.+)$")
+  if not typed then
+    if ns.featureOff and ns.featureOff("notes") then print(GREEN .. "Guild Board|r: notes are switched off for now."); return end
+    listMine(); return
+  end
+  local ok, why = sendTo(typed, text)
+  if not ok then print(GREEN .. "Guild Board|r: " .. why) end
+end
+
+-- ===== the Notes window (minimap menu > Notes) =====
+local win
+local function guildies()
+  local out = {}
+  for i = 1, (GetNumGuildMembers and GetNumGuildMembers() or 0) do
+    local n, _, _, _, _, _, _, _, online = GetGuildRosterInfo(i)
+    if n then
+      local key = ns.canon(n)
+      if key ~= me() then out[#out + 1] = { key = key, online = online and true or false, full = n:gsub("%-.*$", "") } end
+    end
+  end
+  table.sort(out, function(a, b) if a.online ~= b.online then return a.online end return a.full < b.full end)
+  return out
+end
+
+local THREAD_H = 136       -- pixels of conversation shown; older lines drop off the top
+local function lineFor(l)
+  local who = l.from == me() and (GOLD .. "You|r") or (GREEN .. ns.display(l.from) .. "|r")
+  local tag = ""
+  if l.from == me() then tag = l.read and (GRAY .. " (read)|r") or (GRAY .. " (waiting)|r") end
+  return who .. " " .. GRAY .. ns.notesAge(l.ts) .. "|r" .. tag .. ": " .. l.text
+end
+-- newest at the bottom; keep adding older lines while they still fit the box
+local function fillThread(with)
+  local fs = win.thread
+  local log = with and db().notesLog[with]
+  if not log or #log == 0 then
+    fs:SetText(GRAY .. "No notes with " .. (with and ns.display(with) or "anyone") .. " yet.|r"); return
+  end
+  local L = {}
+  for i = #log, 1, -1 do
+    table.insert(L, 1, lineFor(log[i]))
+    fs:SetText(table.concat(L, "\n"))
+    if #L > 1 and (fs:GetStringHeight() or 0) > THREAD_H then
+      table.remove(L, 1); fs:SetText(table.concat(L, "\n")); break
+    end
+  end
+end
+
+local function setTo(key)
+  win.to = key
+  win.toBtn:SetText(key and ns.display(key) or "Pick a guildie")
+  fillThread(key)
+  win.status:SetText("")
+end
+
+local function doSend()
+  if not win.to then win.status:SetText("|cffff6060Pick a guildie first.|r"); return end
+  local ok, why = sendTo(win.to, win.box:GetText())
+  if ok then
+    win.box:SetText("")
+    fillThread(win.to)
+    win.status:SetText(GREEN .. "Sent.|r")
+  else
+    win.status:SetText("|cffff6060" .. why .. "|r")
+  end
+end
+
+local function buildWin()
+  win = panel("GuildBoardNotes", 380, 330)
+  win.title:SetText("Notes " .. GRAY .. "(offline chat)|r")
+  local lbl = win:CreateFontString(nil, "OVERLAY", "GameFontNormal"); lbl:SetPoint("TOPLEFT", 16, -44); lbl:SetText("To:")
+  win.toBtn = CreateFrame("Button", nil, win, "UIPanelButtonTemplate"); win.toBtn:SetSize(200, 22)
+  win.toBtn:SetPoint("LEFT", lbl, "RIGHT", 8, 0)
+  win.toBtn:SetScript("OnClick", function(b)
+    local list = guildies()
+    if MenuUtil and MenuUtil.CreateContextMenu then
+      MenuUtil.CreateContextMenu(b, function(_, root)
+        root:CreateTitle("Leave a note for")
+        for _, g in ipairs(list) do
+          root:CreateButton((g.online and GREEN or "") .. g.full .. (g.online and "|r" or ""), function() setTo(g.key) end)
+        end
+        if #list == 0 then root:CreateTitle(GRAY .. "Guild roster not loaded yet|r") end
+      end)
+    else
+      print(GREEN .. "Guild Board|r: the picker needs the game's menu system. Use /gb tell <name> <note> instead.")
+    end
+  end)
+  local hint = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); hint:SetPoint("LEFT", win.toBtn, "RIGHT", 8, 0)
+  hint:SetText("green = online")
+
+  -- conversation
+  local tbg = CreateFrame("Frame", nil, win, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  tbg:SetPoint("TOPLEFT", 14, -72); tbg:SetPoint("TOPRIGHT", -14, -72); tbg:SetHeight(150)
+  if tbg.SetBackdrop then
+    tbg:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 10,
+      insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+    tbg:SetBackdropColor(0, 0, 0, 0.5); tbg:SetBackdropBorderColor(0.5, 0.45, 0.35, 0.8)
+  end
+  win.thread = tbg:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  win.thread:SetPoint("BOTTOMLEFT", 8, 8); win.thread:SetWidth(336); win.thread:SetJustifyH("LEFT"); win.thread:SetJustifyV("BOTTOM")
+  win.thread:SetSpacing(2)
+
+  -- typing box
+  local ebg = CreateFrame("Frame", nil, win, BackdropTemplateMixin and "BackdropTemplate" or nil)
+  ebg:SetPoint("TOPLEFT", tbg, "BOTTOMLEFT", 0, -8); ebg:SetPoint("TOPRIGHT", tbg, "BOTTOMRIGHT", 0, -8); ebg:SetHeight(48)
+  if ebg.SetBackdrop then
+    ebg:SetBackdrop({ bgFile = "Interface\\ChatFrame\\ChatFrameBackground", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border", edgeSize = 10,
+      insets = { left = 2, right = 2, top = 2, bottom = 2 } })
+    ebg:SetBackdropColor(0.1, 0.1, 0.1, 0.9); ebg:SetBackdropBorderColor(0.9, 0.72, 0.4, 0.8)
+  end
+  win.box = CreateFrame("EditBox", nil, ebg)
+  win.box:SetMultiLine(true); win.box:SetMaxLetters(MAX_LEN); win.box:SetAutoFocus(false); win.box:SetFontObject(ChatFontNormal)
+  win.box:SetPoint("TOPLEFT", 8, -6); win.box:SetPoint("BOTTOMRIGHT", -8, 6)
+  win.box:SetScript("OnEscapePressed", function() win:Hide() end)
+  win.box:SetScript("OnEnterPressed", function() ns.safe("notes", doSend) end)
+  win.box:SetScript("OnTextChanged", function(b) win.count:SetText(#(b:GetText() or "") .. "/" .. MAX_LEN) end)
+  ebg:EnableMouse(true); ebg:SetScript("OnMouseDown", function() win.box:SetFocus() end)
+
+  win.count = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); win.count:SetPoint("TOPRIGHT", ebg, "BOTTOMRIGHT", -2, -4)
+  win.count:SetText("0/" .. MAX_LEN)
+  win.status = win:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); win.status:SetPoint("TOPLEFT", ebg, "BOTTOMLEFT", 2, -4)
+  local send = CreateFrame("Button", nil, win, "UIPanelButtonTemplate"); send:SetSize(90, 24)
+  send:SetPoint("BOTTOMRIGHT", -14, 12); send:SetText("Send")
+  send:SetScript("OnClick", function() ns.safe("notes", doSend) end)
+  local note = win:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); note:SetPoint("BOTTOMLEFT", 16, 18)
+  note:SetText("Guildies' addons carry notes until delivered. No secrets.")
+end
+
+-- open the window, optionally aimed at someone (Reply passes the sender)
+ns.openNotes = function(to)
+  if ns.featureOff and ns.featureOff("notes") then print(GREEN .. "Guild Board|r: notes are switched off for now."); return end
+  if not win then buildWin() end
+  if GuildRoster then pcall(GuildRoster) elseif C_GuildInfo and C_GuildInfo.GuildRoster then pcall(C_GuildInfo.GuildRoster) end
+  if to then setTo(ns.canon(to)) elseif not win.to then
+    -- start on whoever you last talked with
+    local best, bestTs
+    for who, log in pairs(db().notesLog) do
+      local l = type(log) == "table" and log[#log]
+      if l and (not bestTs or (l.ts or 0) > bestTs) then best, bestTs = who, l.ts or 0 end
+    end
+    setTo(best)
+  else setTo(win.to) end
+  win:Show(); win.box:SetFocus()
+end
+ns.toggleNotes = function() if win and win:IsShown() then win:Hide() else ns.openNotes() end end
+ns.refreshNotes = function() if win and win:IsShown() and win.to then fillThread(win.to) end end
 
 -- ===== wiring =====
 local ev = CreateFrame("Frame")
