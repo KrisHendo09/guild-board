@@ -114,8 +114,8 @@ end
 -- ===== dings and level race =====
 -- Ding alerts (popups, sound and chat lines when you or a guildie levels). Toggle: right-click the minimap
 -- button > Ding alerts, or /gb dings. Saved per account. Default: OFF in the guild release, ON in Kris's own
--- copy (the one carrying the private Lottery file).
-local function dingDefault() return ns.toggleLottery ~= nil end
+-- copy (the one carrying private files like WeaponSwap or the bank button).
+local function dingDefault() return (ns.toggleSwap or ns.toggleBank or ns.toggleLottery) ~= nil end
 ns.dingAlertsOn = function()
   local v = db().dingAlerts
   if v == nil then return dingDefault() end
