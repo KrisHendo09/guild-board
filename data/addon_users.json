@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1796600654,
+ "updated": 1796687043,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -11,8 +11,8 @@
   "Babayagah": {
    "class": "Warlock",
    "level": 14,
-   "seen": 1796272799,
-   "version": null
+   "seen": 1796615398,
+   "version": "1.6.4"
   },
   "Bb": {
    "class": "Warrior",
@@ -46,8 +46,8 @@
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 35,
-   "seen": 1796597629,
+   "level": 36,
+   "seen": 1796624264,
    "version": "1.6.4"
   },
   "Damus": {
@@ -58,8 +58,8 @@
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 35,
-   "seen": 1796596694,
+   "level": 36,
+   "seen": 1796623722,
    "version": "1.6.0"
   },
   "Deadward": {
@@ -70,8 +70,8 @@
   },
   "Doggie": {
    "class": "Warrior",
-   "level": 22,
-   "seen": 1796595893,
+   "level": 23,
+   "seen": 1796624378,
    "version": "1.6.4"
   },
   "Dr": {
@@ -83,8 +83,8 @@
   "Goldie": {
    "class": "Warrior",
    "level": 4,
-   "seen": 1796268849,
-   "version": null
+   "seen": 1796615151,
+   "version": "1.6.4"
   },
   "Houston": {
    "class": "Druid",
@@ -100,8 +100,8 @@
   },
   "Kittylilith": {
    "class": "Druid",
-   "level": 22,
-   "seen": 1796541981,
+   "level": 23,
+   "seen": 1796624263,
    "version": "1.6.4"
   },
   "Miss": {
@@ -113,7 +113,7 @@
   "Plsona": {
    "class": "Paladin",
    "level": 42,
-   "seen": 1796596769,
+   "seen": 1796613815,
    "version": "1.6.4"
   },
   "Poplock": {
