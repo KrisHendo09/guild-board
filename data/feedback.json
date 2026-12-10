@@ -128,6 +128,14 @@
    "status": "queued",
    "date": "2026-11-30",
    "src": "discord 1576828158194491506"
+  },
+  {
+   "who": "jspaceman",
+   "kind": "feature",
+   "title": "Notes for offline guildies (/gb tell)",
+   "status": "pushed",
+   "date": "2026-12-06",
+   "src": "discord 1579164837982765086"
   }
  ],
  "dunce": [
@@ -198,7 +206,17 @@
   "1576697820969435147",
   "1576828158194491506"
  ],
- "discord_logged_keep": {},
+ "discord_logged_keep": {
+  "1579164837982765086": "2026-12-10 Guild feedback.md",
+  "1578611007448944740": "2026-12-10 Guild feedback.md",
+  "1578611037551337524": "2026-12-10 Guild feedback.md",
+  "1578632378400899153": "2026-12-10 Guild feedback.md",
+  "1578632395509202975": "2026-12-10 Guild feedback.md",
+  "1578632421136408599": "2026-12-10 Guild feedback.md",
+  "1578667166327119893": "2026-12-10 Guild feedback.md",
+  "1578667209985761333": "2026-12-10 Guild feedback.md",
+  "1578667227610087515": "2026-12-10 Guild feedback.md"
+ },
  "aliases": {
   "medi": "Blexas",
   "John": "jspaceman",
