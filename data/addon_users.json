@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1796687043,
+ "updated": 1797032822,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -64,8 +64,8 @@
   },
   "Deadward": {
    "class": "Priest",
-   "level": 18,
-   "seen": 1796593698,
+   "level": 19,
+   "seen": 1796964322,
    "version": "1.6.4"
   },
   "Doggie": {
@@ -77,7 +77,7 @@
   "Dr": {
    "class": "Priest",
    "level": 19,
-   "seen": 1796534089,
+   "seen": 1796968321,
    "version": "1.6.4"
   },
   "Goldie": {
@@ -100,8 +100,8 @@
   },
   "Kittylilith": {
    "class": "Druid",
-   "level": 23,
-   "seen": 1796624263,
+   "level": 24,
+   "seen": 1796968327,
    "version": "1.6.4"
   },
   "Miss": {
