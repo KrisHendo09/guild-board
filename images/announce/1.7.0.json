@@ -1,0 +1,11 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Guild Board 1.7.0: notes, smarter rolls, gear sharing",
+   "link": true,
+   "description": "**Notes for offline guildies** (thanks jspaceman): right-click the minimap button > Notes. Pick a guildie, type, Send. They get it next time they log in, with a Reply button, and the window shows your back-and-forth like an offline chat. `/gb tell <name> <note>` works too.\n\n**Auto-roll** never passes on recipes, formulas or patterns anymore (you roll those yourself), and crafting materials get Greed instead of Pass.\n\n**Ding alerts** are off by default. Want them? Minimap menu > Ding alerts, or `/gb dings`.\n\n**Gear and talent sharing:** Sync guild now also shares the gear in your bags and bank and your talents, so upgrades and talent picks can be worked out for each member.\n\nRemoved: the Alt+click \"I need this\" feature. Nobody was using it.\n\nUpdate in the CurseForge app (Push To Prod: Guild Board, https://www.curseforge.com/wow/addons/push-to-prod-guild-board) or download from GitHub, then fully restart WoW."
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

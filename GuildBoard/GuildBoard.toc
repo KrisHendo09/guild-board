@@ -2,7 +2,7 @@
 ## Title: Guild Board
 ## Notes: Tooltips show who in the guild can make an item or would upgrade from it. Party & Upkeep with quest sharing and a dungeon tab, junk selling, auto-roll, ding unlocks.
 ## Author: Kris + Claude
-## Version: 1.6.4
+## Version: 1.7.0
 ## SavedVariables: GuildBoardDB
 ## OptionalDeps: ClaudeTasks
 ## X-Curse-Project-ID: 1806889
