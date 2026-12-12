@@ -25,6 +25,7 @@ Loadout.lua
 GearLeadsData.lua
 GearLeads.lua
 AhUpgrades.lua
+EquipBest.lua
 Paste.lua
 Party.lua
 Tracker.lua

@@ -399,3 +399,7 @@ ev:SetScript("OnEvent", function(_, e)
     if current then current = nil; C_Timer.After(1, Next) end
   end
 end)
+
+-- shared with EquipBest.lua (bag gear check) so both judge gear the same way
+ns.gearRules = { armorType = armorType, WEAPONS = WEAPONS, SHIELD_USERS = SHIELD_USERS, WAND_USERS = WAND_USERS,
+  suffixList = suffixList, CASTER = CASTER, HEAL = HEAL, has = has, CASTER_WORDS = CASTER_WORDS, PHYS_WORDS = PHYS_WORDS }

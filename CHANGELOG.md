@@ -3,6 +3,7 @@
 ## Guild Board
 
 ### Unreleased
+- **Equip best gear:** open your bags and click Equip best gear (or `/gb equip`). It lists the gear in your bags that beats what you wear (armor type, weapons, level, item level, stats for your spec), you untick anything you want to skip, and one click puts it all on. Bind-on-equip items start unticked. Works with Bagnon too.
 
 ### 1.8.1 (2026-12-12)
 - **AH upgrades** now judge gear by its real stats from the tooltip, not by its name. Some AH names carry the wrong suffix (an "of the Eagle" ring that is really Stamina and Arcane Resistance). Pieces with only Stamina, armor or resistances are tagged and listed last. (thanks Slixx)

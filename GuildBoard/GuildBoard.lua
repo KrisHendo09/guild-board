@@ -340,6 +340,8 @@ SlashCmdList["GUILDBOARD"] = function(arg)
     GuildBoardDB.myNote = clean(rest):sub(1, 60)
     pcall(broadcastSelf)
     print("|cff33ff99Guild Board|r: note set to \"" .. GuildBoardDB.myNote .. "\"")
+  elseif cmd == "equip" then
+    if ns.openEquipBest then ns.safe("equipbest", ns.openEquipBest) end
   elseif cmd == "gear" then
     if ns.gearCmd then ns.gearCmd(rest) end
   elseif cmd == "spec" then
