@@ -95,6 +95,7 @@ local function currentSpec()
   local ok, spent = pcall(spentTalents)
   return ok and ns.gearSpecFromTalents(classToken(), spent) or nil, false
 end
+ns.gearCurrentSpec = function() return (currentSpec()) end
 
 -- ===== the list =====
 local parsed, parsedClass

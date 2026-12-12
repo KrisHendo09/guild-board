@@ -1,0 +1,363 @@
+-- Guild Board: AH upgrade finder (Kris, Dec 12 2026).
+-- An "Upgrades" button on the auction house. Click it and a panel opens beside the AH: it searches the AH for each of
+-- your gear slots (your armor type, your weapon types, usable at your level), keeps the pieces that beat what you are
+-- wearing, and lists the best one per slot with how big the upgrade is and the price. Click a row to open that item
+-- in the AH and buy it. Random-suffix items ("of the Monkey") are only kept when the suffix suits your spec.
+-- Same rules as the nightly #power-check cards on Discord, but live.
+
+local _, ns = ...
+local GREEN, GRAY, GOLD = "|cff33ff99", "|cff9d9d9d", "|cffffd100"
+local function db() return ns.db() end
+
+-- ===== what you can use (kept in step with tools/power_check.py) =====
+local CLOTH, LEATHER, MAIL, PLATE, MISC, SHIELD = 1, 2, 3, 4, 0, 6
+local function armorType(cls, level)
+  local big = (level or 1) >= 40
+  if cls == "MAGE" or cls == "PRIEST" or cls == "WARLOCK" then return CLOTH end
+  if cls == "ROGUE" or cls == "DRUID" then return LEATHER end
+  if cls == "HUNTER" or cls == "SHAMAN" then return big and MAIL or LEATHER end
+  return big and PLATE or MAIL      -- warrior, paladin
+end
+local function set(t) local s = {}; for _, v in ipairs(t) do s[v] = true end; return s end
+local WEAPONS = {
+  WARRIOR = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 10, 13, 15, 16, 18 }, PALADIN = { 0, 1, 4, 5, 6, 7, 8 },
+  HUNTER = { 0, 1, 2, 3, 6, 7, 8, 10, 13, 15, 16, 18 }, ROGUE = { 2, 3, 4, 7, 13, 15, 16, 18 },
+  PRIEST = { 4, 10, 15, 19 }, SHAMAN = { 0, 1, 4, 5, 10, 13, 15 }, MAGE = { 7, 10, 15, 19 },
+  WARLOCK = { 7, 10, 15, 19 }, DRUID = { 4, 5, 6, 10, 13, 15 },
+}
+local SHIELD_USERS = set({ "WARRIOR", "PALADIN", "SHAMAN" })
+local WAND_USERS = set({ "PRIEST", "MAGE", "WARLOCK" })
+
+local STR = { "of the Tiger", "of Strength", "of the Beast", "of Power", "of the Bear", "of the Monkey", "of the Boar", "of the Champion", "of the Gorilla" }
+local AGI = { "of the Monkey", "of the Tiger", "of Agility", "of the Bandit", "of the Falcon", "of the Wolf", "of the Beast", "of Power" }
+local TANK = { "of the Bear", "of Defense", "of the Defender", "of the Knight", "of the Champion", "of Stamina", "of Strength", "of the Monkey" }
+local CASTER = { "of the Sorcerer", "of the Eagle", "of Intellect", "of the Owl", "of Fiery Wrath", "of Shadow Wrath", "of Frozen Wrath", "of Arcane Wrath", "of Nature's Wrath", "of Magic" }
+local HEAL = { "of Healing", "of the Prophet", "of the Physician", "of the Owl", "of the Elder", "of Intellect", "of Spirit", "of the Whale" }
+local FERAL = { "of the Monkey", "of the Tiger", "of Agility", "of the Bandit", "of the Falcon", "of the Wolf", "of the Beast", "of Power", "of the Bear" }
+local KIND = {
+  WARRIOR = { arms = STR, fury = STR, protection = TANK }, PALADIN = { retribution = STR, protection = TANK, holy = HEAL },
+  SHAMAN = { enhancement = STR, elemental = CASTER, restoration = HEAL }, DRUID = { feral = FERAL, balance = CASTER, restoration = HEAL },
+  PRIEST = { shadow = CASTER, holy = HEAL, discipline = HEAL },
+}
+local DEFAULT_KIND = { ROGUE = AGI, HUNTER = AGI, MAGE = CASTER, WARLOCK = CASTER, PRIEST = HEAL, DRUID = FERAL, SHAMAN = STR, PALADIN = STR, WARRIOR = STR }
+local function suffixList(cls, spec) return (KIND[cls] and spec and KIND[cls][spec]) or DEFAULT_KIND[cls] or STR end
+-- every suffix we know, so "of the Monkey" on a caster is skipped while a plain name is kept
+local ALL_SUFFIX = {}
+for _, l in ipairs({ STR, AGI, TANK, CASTER, HEAL }) do for _, s in ipairs(l) do ALL_SUFFIX[s] = true end end
+
+-- ===== slots =====
+-- key, label, inventory slot ids, equip locations that fit
+local SLOTS = {
+  { k = "HEAD", label = "Head", inv = { 1 }, loc = set({ "INVTYPE_HEAD" }), ivt = "IndexHeadType" },
+  { k = "NECK", label = "Neck", inv = { 2 }, loc = set({ "INVTYPE_NECK" }), ivt = "IndexNeckType", sub = MISC },
+  { k = "SHOULDER", label = "Shoulder", inv = { 3 }, loc = set({ "INVTYPE_SHOULDER" }), ivt = "IndexShoulderType" },
+  { k = "BACK", label = "Back", inv = { 15 }, loc = set({ "INVTYPE_CLOAK" }), ivt = "IndexCloakType", sub = CLOTH },
+  { k = "CHEST", label = "Chest", inv = { 5 }, loc = set({ "INVTYPE_CHEST", "INVTYPE_ROBE" }), ivt = "IndexChestType", ivt2 = "IndexRobeType" },
+  { k = "WRIST", label = "Wrist", inv = { 9 }, loc = set({ "INVTYPE_WRIST" }), ivt = "IndexWristType" },
+  { k = "HANDS", label = "Hands", inv = { 10 }, loc = set({ "INVTYPE_HAND" }), ivt = "IndexHandType" },
+  { k = "WAIST", label = "Waist", inv = { 6 }, loc = set({ "INVTYPE_WAIST" }), ivt = "IndexWaistType" },
+  { k = "LEGS", label = "Legs", inv = { 7 }, loc = set({ "INVTYPE_LEGS" }), ivt = "IndexLegsType" },
+  { k = "FEET", label = "Feet", inv = { 8 }, loc = set({ "INVTYPE_FEET" }), ivt = "IndexFeetType" },
+  { k = "FINGER", label = "Ring", inv = { 11, 12 }, loc = set({ "INVTYPE_FINGER" }), ivt = "IndexFingerType", sub = MISC },
+  { k = "MAIN_HAND", label = "Weapon", inv = { 16 }, weapon = true },
+  { k = "OFF_HAND", label = "Shield", inv = { 17 }, loc = set({ "INVTYPE_SHIELD" }), ivt = "IndexShieldType", sub = SHIELD, shield = true },
+}
+local MELEE_LOC = set({ "INVTYPE_WEAPON", "INVTYPE_WEAPONMAINHAND", "INVTYPE_2HWEAPON" })
+local RANGED_LOC = set({ "INVTYPE_RANGED", "INVTYPE_RANGEDRIGHT", "INVTYPE_THROWN" })
+
+local function itemLevelOf(link)
+  if not link then return 0 end
+  local il = C_Item and C_Item.GetDetailedItemLevelInfo and C_Item.GetDetailedItemLevelInfo(link)
+  if not il then il = select(4, (C_Item and C_Item.GetItemInfo or GetItemInfo)(link)) end
+  return tonumber(il) or 0
+end
+local function equippedLevel(slot)
+  local low
+  for _, id in ipairs(slot.inv) do
+    local il = itemLevelOf(GetInventoryItemLink("player", id))
+    low = (low == nil or il < low) and il or low
+  end
+  return low or 0
+end
+local function instant(itemID)
+  if C_Item and C_Item.GetItemInfoInstant then return C_Item.GetItemInfoInstant(itemID) end
+  return GetItemInfoInstant(itemID)
+end
+local function classToken() return select(2, UnitClass("player")) end
+
+-- ===== the search =====
+local results, queue, current, timer, scanning = {}, {}, nil, nil, false
+local panel, Refresh
+
+local function equipLocOf(invID)
+  local link = GetInventoryItemLink("player", invID)
+  if not link then return nil end
+  local _, _, _, loc, _, c, s = instant(link)
+  return loc, c, s
+end
+
+local function buildQueue()
+  local cls, lvl = classToken(), UnitLevel("player") or 1
+  local armor = armorType(cls, lvl)
+  local q = {}
+  local IT = Enum and Enum.InventoryType or {}
+  local mainLoc = equipLocOf(16)
+  local _, offC, offS = equipLocOf(17)
+  for _, slot in ipairs(SLOTS) do
+    local f
+    if slot.weapon then
+      f = {}
+      for _, sub in ipairs(WEAPONS[cls] or {}) do f[#f + 1] = { classID = 2, subClassID = sub } end
+    elseif slot.shield then
+      if SHIELD_USERS[cls] and mainLoc ~= "INVTYPE_2HWEAPON" and offC == 4 and offS == SHIELD then
+        f = { { classID = 4, subClassID = SHIELD, inventoryType = IT[slot.ivt] } }
+      end
+    else
+      local sub = slot.sub or armor
+      f = { { classID = 4, subClassID = sub, inventoryType = IT[slot.ivt] } }
+      if slot.ivt2 then f[2] = { classID = 4, subClassID = sub, inventoryType = IT[slot.ivt2] } end
+    end
+    if f then q[#q + 1] = { slot = slot, filters = f } end
+  end
+  return q, cls, lvl
+end
+
+local function fits(slot, r, ctx)
+  local key = r.itemKey
+  if not (key and key.itemID) then return end
+  local _, _, _, loc, _, c, s = instant(key.itemID)
+  if not loc then return end
+  local useSlot = slot
+  if slot.weapon then
+    if c ~= 2 or not ctx.weapons[s] then return end
+    if RANGED_LOC[loc] then
+      if not (ctx.cls == "HUNTER" or (WAND_USERS[ctx.cls] and s == 19) or ctx.cls == "WARRIOR" or ctx.cls == "ROGUE") then return end
+      useSlot = ctx.ranged
+    elseif MELEE_LOC[loc] then
+      local is2h = loc == "INVTYPE_2HWEAPON"
+      if ctx.mainLoc and is2h ~= (ctx.mainLoc == "INVTYPE_2HWEAPON") and not (ctx.cls == "SHAMAN" and ctx.spec == "enhancement") then return end
+    else
+      return
+    end
+  elseif not slot.loc[loc] then
+    return
+  end
+  local il = tonumber(key.itemLevel) or 0
+  if il == 0 then il = select(4, (C_Item and C_Item.GetItemInfo or GetItemInfo)(key.itemID)) or 0 end
+  local gain = il - (useSlot.have or 0)
+  if gain < 3 then return end
+  local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
+  local name = (info and info.itemName) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key.itemID)) or ("item " .. key.itemID)
+  local quality = info and info.quality
+  local sfx = name:match("( of [%a' ]+)$")
+  local rank = #ctx.kinds + 2
+  if sfx and ALL_SUFFIX[sfx:sub(2)] then
+    rank = nil
+    for i, k in ipairs(ctx.kinds) do if k == sfx:sub(2) then rank = i end end
+    if not rank then return end                       -- a suffix that doesn't suit your spec
+  elseif (key.itemSuffix or 0) > 0 then
+    rank = #ctx.kinds + 4                             -- random suffix we couldn't read: keep, but behind the rest
+  end
+  return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
+    price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot }
+end
+
+local ctx
+local function keep(slot, row)
+  local cur = results[slot.k]
+  local function better(a, b)
+    if a.gain ~= b.gain then return a.gain > b.gain end
+    if a.rank ~= b.rank then return a.rank < b.rank end
+    return a.price < b.price
+  end
+  if not cur or better(row, cur) then results[slot.k] = row end
+end
+
+local Next
+local function onResults()
+  if not current then return end
+  for _, r in ipairs(C_AuctionHouse.GetBrowseResults() or {}) do
+    local slot, row = fits(current.slot, r, ctx)
+    if slot then keep(slot, row) end
+  end
+  current = nil
+  if timer then timer:Cancel(); timer = nil end
+  C_Timer.After(0.4, Next)
+end
+
+function Next()
+  if not scanning then return end
+  if not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then scanning = false; Refresh(); return end
+  local job = table.remove(queue, 1)
+  if not job then scanning = false; Refresh(); return end
+  if C_AuctionHouse.IsThrottledMessageSystemReady and not C_AuctionHouse.IsThrottledMessageSystemReady() then
+    table.insert(queue, 1, job); C_Timer.After(0.5, Next); return
+  end
+  current = job
+  panel.status:SetText(("Searching %s...  (%d left)"):format(job.slot.label, #queue))
+  local SO = Enum and Enum.AuctionHouseSortOrder
+  local sorts = (SO and SO.Level) and { { sortOrder = SO.Level, reverseSort = true } } or {}
+  local lvl = ctx.lvl
+  local ok = pcall(C_AuctionHouse.SendBrowseQuery, { searchString = "", sorts = sorts, filters = {}, itemClassFilters = job.filters,
+    minLevel = math.max(1, lvl - 10), maxLevel = lvl })
+  if not ok then current = nil; C_Timer.After(0.4, Next); return end
+  timer = C_Timer.NewTimer(8, function() timer = nil; if current == job then current = nil; Next() end end)
+end
+
+local function startScan()
+  if not (C_AuctionHouse and C_AuctionHouse.SendBrowseQuery and C_AuctionHouse.GetBrowseResults) then
+    panel.status:SetText("This auction house doesn't support searching from addons."); return
+  end
+  local q, cls, lvl = buildQueue()
+  local spec = ns.gearCurrentSpec and ns.gearCurrentSpec() or nil
+  local weapons = set(WEAPONS[cls] or {})
+  ctx = { cls = cls, lvl = lvl, spec = spec, kinds = suffixList(cls, spec), weapons = weapons, mainLoc = equipLocOf(16),
+    ranged = { k = "RANGED", label = "Ranged", inv = { 18 } } }
+  ctx.ranged.have = equippedLevel(ctx.ranged)
+  for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot) end
+  wipe(results); queue = q; scanning = true
+  Refresh(); Next()
+end
+
+-- ===== the panel =====
+local ROWS = 14
+local function money(c)
+  if C_CurrencyInfo and C_CurrencyInfo.GetCoinTextureString then return C_CurrencyInfo.GetCoinTextureString(c) end
+  return GetCoinTextureString and GetCoinTextureString(c) or tostring(c)
+end
+local function qualityHex(q)
+  local c = q and ITEM_QUALITY_COLORS and ITEM_QUALITY_COLORS[q]
+  return c and c.hex or "|cffffffff"
+end
+
+local function openRow(row)
+  if not row then return end
+  local ok = AuctionHouseFrame and AuctionHouseFrame.SelectBrowseResult and pcall(AuctionHouseFrame.SelectBrowseResult, AuctionHouseFrame, row.result)
+  if not ok and AuctionHouseFrame and AuctionHouseFrame.SearchBar then
+    local base = row.name:gsub(" of [%a' ]+$", "")
+    pcall(function() AuctionHouseFrame.SearchBar:SetSearchText(base); AuctionHouseFrame.SearchBar:StartSearch() end)
+  end
+end
+
+local function makePanel()
+  local p = CreateFrame("Frame", "GuildBoardAhUpgrades", AuctionHouseFrame, "BackdropTemplate")
+  p:SetSize(330, 440)
+  p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
+  p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+  p:SetBackdropColor(0.05, 0.05, 0.08, 0.95)
+  p.title = p:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+  p.title:SetPoint("TOPLEFT", 12, -10); p.title:SetText("Guild Board: your upgrades")
+  local close = CreateFrame("Button", nil, p, "UIPanelCloseButton")
+  close:SetPoint("TOPRIGHT", 2, 2); close:SetScript("OnClick", function() p:Hide(); db().ahUpgradesOpen = false end)
+  p.scan = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+  p.scan:SetSize(80, 20); p.scan:SetPoint("TOPRIGHT", -28, -8); p.scan:SetText("Search")
+  p.scan:SetScript("OnClick", function() if not scanning then startScan() end end)
+  p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  p.status:SetPoint("TOPLEFT", 12, -32); p.status:SetPoint("RIGHT", -12, 0); p.status:SetJustifyH("LEFT")
+  p.rows = {}
+  for i = 1, ROWS do
+    local b = CreateFrame("Button", nil, p)
+    b:SetSize(306, 26); b:SetPoint("TOPLEFT", 12, -50 - (i - 1) * 27)
+    b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
+    b.gain = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); b.gain:SetPoint("TOPLEFT", 0, -1); b.gain:SetWidth(30); b.gain:SetJustifyH("LEFT")
+    b.bar = CreateFrame("StatusBar", nil, b); b.bar:SetSize(30, 5); b.bar:SetPoint("BOTTOMLEFT", 0, 3)
+    b.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar"); b.bar:SetMinMaxValues(0, 25)
+    b.bar.bg = b.bar:CreateTexture(nil, "BACKGROUND"); b.bar.bg:SetAllPoints(); b.bar.bg:SetColorTexture(0.2, 0.2, 0.2, 0.8)
+    b.name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); b.name:SetPoint("TOPLEFT", 38, -1); b.name:SetWidth(268); b.name:SetJustifyH("LEFT"); b.name:SetWordWrap(false)
+    b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); b.sub:SetPoint("BOTTOMLEFT", 38, 1); b.sub:SetWidth(268); b.sub:SetJustifyH("LEFT")
+    b:SetScript("OnClick", function(self) openRow(self.row) end)
+    b:SetScript("OnEnter", function(self)
+      if not self.row then return end
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      local k = self.row.key
+      if not (GameTooltip.SetItemKey and pcall(GameTooltip.SetItemKey, GameTooltip, k.itemID, k.itemLevel, k.itemSuffix)) then
+        GameTooltip:SetItemByID(k.itemID)
+      end
+      GameTooltip:AddLine("Click to open it in the auction house", 0.2, 1, 0.6)
+      GameTooltip:Show()
+    end)
+    b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    p.rows[i] = b
+  end
+  p.foot = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+  p.foot:SetPoint("BOTTOMLEFT", 12, 10); p.foot:SetPoint("RIGHT", -12, 0); p.foot:SetJustifyH("LEFT")
+  p.foot:SetText("Bar = item level gain (full at +25). Best piece per slot, usable within 10 levels.")
+  return p
+end
+
+function Refresh()
+  if not panel then return end
+  local list = {}
+  for _, row in pairs(results) do list[#list + 1] = row end
+  table.sort(list, function(a, b) return a.gain > b.gain end)
+  for i, b in ipairs(panel.rows) do
+    local row = list[i]
+    b.row = row
+    if row then
+      local g = row.gain
+      b.gain:SetText((g >= 15 and GREEN or g >= 8 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
+      b.bar:SetValue(math.min(25, g))
+      b.bar:SetStatusBarColor(g >= 15 and 0.2 or g >= 8 and 1 or 0.7, g >= 15 and 1 or g >= 8 and 0.82 or 0.7, g >= 15 and 0.4 or 0)
+      b.name:SetText(qualityHex(row.quality) .. row.name .. "|r")
+      local warn = row.qty <= 1 and "  |cffff8040last one|r" or ""
+      b.sub:SetText(row.slot.label .. "  " .. GRAY .. "il " .. row.il .. "|r   " .. money(row.price) .. warn)
+      b:Show()
+    else
+      b:Hide()
+    end
+  end
+  if scanning then return end
+  if #list == 0 then
+    panel.status:SetText(ctx and "No upgrades on the AH right now. Check back later." or "Click Search to find upgrades for your slots.")
+  else
+    panel.status:SetText(("%d upgrades found. Click one to open it."):format(#list))
+  end
+end
+
+local function togglePanel()
+  if not panel then panel = makePanel() end
+  if panel:IsShown() then panel:Hide(); db().ahUpgradesOpen = false; return end
+  panel:Show(); db().ahUpgradesOpen = true
+  Refresh()
+  if not scanning and not next(results) then startScan() end
+end
+ns.toggleAhUpgrades = togglePanel
+
+local button
+local function addButton()
+  if button or not AuctionHouseFrame then return end
+  button = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
+  button:SetSize(90, 22); button:SetText("Upgrades")
+  button:SetPoint("TOPRIGHT", AuctionHouseFrame, "TOPRIGHT", -30, -30)
+  button:SetFrameStrata("HIGH")
+  button:SetScript("OnClick", togglePanel)
+  button:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_BOTTOM")
+    GameTooltip:AddLine("Guild Board: upgrades")
+    GameTooltip:AddLine("Searches the AH for gear that beats what you're wearing.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  button:SetScript("OnLeave", function() GameTooltip:Hide() end)
+end
+
+local ev = CreateFrame("Frame")
+ev:RegisterEvent("AUCTION_HOUSE_SHOW"); ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
+ev:RegisterEvent("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED"); ev:RegisterEvent("AUCTION_HOUSE_BROWSE_FAILURE")
+ev:SetScript("OnEvent", function(_, e)
+  if e == "AUCTION_HOUSE_SHOW" then
+    if not (C_AuctionHouse and C_AuctionHouse.SendBrowseQuery) then return end
+    C_Timer.After(0, function()
+      addButton()
+      wipe(results); ctx = nil
+      if db().ahUpgradesOpen and not (panel and panel:IsShown()) then togglePanel() end
+    end)
+  elseif e == "AUCTION_HOUSE_CLOSED" then
+    scanning = false; current = nil; queue = {}
+    if timer then timer:Cancel(); timer = nil end
+  elseif e == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
+    if current then onResults() end
+  elseif e == "AUCTION_HOUSE_BROWSE_FAILURE" then
+    if current then current = nil; C_Timer.After(1, Next) end
+  end
+end)

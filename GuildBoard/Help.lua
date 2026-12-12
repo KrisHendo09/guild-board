@@ -58,6 +58,10 @@ local FEATURES = {
   { "Bag space", "The guild window lists everyone's bag sizes, fewest slots first, so you can see who needs bags.",
     "Type /gb. Each line reads like [6/8/8/8/8/20]: reagent bag, bags 1 to 4, then your backpack. 0 = empty bag slot.\n\n" ..
     "Q quiver, S soul shard bag, H herb bag, E enchanting bag. Those don't count toward the total. Thanks Blexas.", "1.6" },
+  { "AH upgrades", "At the auction house, click Upgrades to see gear that beats what you wear.",
+    "Open the auction house and click Upgrades (top right). A panel beside the AH searches every gear slot for your armor type " ..
+    "and weapons, usable at your level, and lists the best upgrade per slot with the item level gain and the price.\n\n" ..
+    "The bar fills at +25 item levels. Random-suffix gear only shows when the suffix suits your spec. Click a row to open it and buy.", "1.8" },
   { "Gear leads on ding (Blexas)", "When you level, chat names the best new gear for your spec and where to get it.",
     "When you ding, Guild Board lists the top 3 new gear leads for your class and spec: quest rewards (with the quest and zone), " ..
     "crafted items and good dungeon drops. Quests you already finished are skipped. These are leads, not a BiS guide.\n\n" ..
