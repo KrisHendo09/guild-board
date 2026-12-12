@@ -116,6 +116,20 @@ def load_leads():
     return rows
 
 
+SHORT = {'Wailing Caverns': 'WC', 'Shadowfang Keep': 'SFK', 'Blackfathom Deeps': 'BFD', 'The Deadmines': 'Deadmines',
+         'Ragefire Chasm': 'RFC', 'Razorfen Kraul': 'RFK', 'Razorfen Downs': 'RFD', 'Scarlet Monastery': 'SM',
+         'Scarlet Monastery: Library': 'SM Library', 'Gnomeregan': 'Gnomer', 'Uldaman': 'Ulda', "Zul'Farrak": 'ZF',
+         'Maraudon': 'Mara', "The Temple of Atal'Hakkar": 'Sunken Temple', 'Blackrock Depths': 'BRD', 'Dire Maul': 'DM',
+         'The Stockade': 'Stockade'}
+
+
+def meter(pct):
+    """10-square bar, red under 50%, yellow under 75%, green above"""
+    n = max(0, min(10, round(pct / 10)))
+    sq = '\U0001F7E5' if pct < 50 else ('\U0001F7E8' if pct < 75 else '\U0001F7E9')
+    return sq * n + '\u2B1B' * (10 - n)
+
+
 def money(cp):
     cp = int(round(cp or 0)); g, s, c = cp // 10000, cp % 10000 // 100, cp % 100
     return f'{g}g {s}s' if g else (f'{s}s' if s else f'{c}c')
@@ -226,31 +240,47 @@ def member_card(m, ITEMS, AH, LEADS, scan_txt):
             used.add(sl); one_each.append(r)
     leads = one_each[:3]
 
-    lines = []
-    lines.append('**Weakest:** ' + ', '.join(f"{NICE.get(s, s)} {('il ' + str(il_of(s))) if il_of(s) else '(empty)'}" for s in weak))
-    if buys:
-        lines.append(f'**AH buys** ({scan_txt}):')
-        for slot, (_, r) in buys:
-            tag = f"{r['listed']} listed" + (', may be gone' if r['listed'] <= 1 else '')
-            lines.append(f"• {NICE.get(slot, slot)}: **{r['name']}** {money(r['price'])} · il {r['il']} (+{r['il'] - il_of(slot)}) · {tag}")
+    # gear meter: each fillable slot scores il / (level + 3), empty = 0
+    target = (lvl or 1) + 3
+    score = round(100 * sum(min(1.0, il_of(sl) / target) for sl in slots) / len(slots))
+    empty = [NICE.get(sl, sl) for sl in slots if not il_of(sl)]
+    def gain_bar(g):          # one block per 5 item levels, max 5
+        n = max(1, min(5, round(g / 5)))
+        return '\u25B0' * n + '\u25B1' * (5 - n)
+    desc = [f"{meter(score)}  **{score}%** geared"]
+    if empty:
+        desc.append(f"Empty: {', '.join(empty)}")
     else:
-        lines.append('**AH buys:** nothing worth it right now')
+        desc.append('Weakest: ' + ', '.join(f"{NICE.get(sl, sl)} il {il_of(sl)}" for sl in weak))
+    fields = []
+    if buys:
+        rows = []
+        for slot, (_, r) in buys:
+            g = r['il'] - il_of(slot)
+            warn = '  \u26A0\uFE0F last one' if r['listed'] <= 1 else ''
+            rows.append(f"`+{g:<2}` {gain_bar(g)}  {NICE.get(slot, slot)}: **{r['name']}**  \u00B7  {money(r['price'])}{warn}")
+        fields.append({'name': f"\U0001F6D2  Buy on the AH  ({scan_txt})", 'value': '\n'.join(rows)[:1024]})
     if leads:
-        lines.append('**Leads:**')
+        rows = []
         for r in leads:
+            slot = LEAD_SLOT.get(r['item_slot']); g = (r['item_level'] or 0) - il_of(slot)
             if r['source'] == 'quest':
                 zone = r['zone_name'] or ''
                 if ' / ' in zone and '(A)' in zone:
                     a, h = zone.split(' / ', 1); zone = (h if m['faction'] == 'Horde' else a).replace(' (H)', '').replace(' (A)', '')
-                where = f"quest *{r['quest_name']}*" + (f' in {zone}' if zone else '') + (' (dungeon)' if r['quest_type'] == 'Dungeon' else '')
+                zone = SHORT.get(zone, zone)
+                where = f"*{r['quest_name']}*" + (f' ({zone})' if zone else '')
             elif r['source'] == 'dungeon_drop':
-                where = f"{r['boss']} in {r['zone_name']} ({r['drop_pct']}%)"
+                where = f"{r['boss']}, {SHORT.get(r['zone_name'], r['zone_name'])}"
             else:
-                where = f"crafted ({r['craft_profession']} {r['craft_skill']}) or AH"
-            lines.append(f"• {NICE.get(LEAD_SLOT.get(r['item_slot']), r['item_slot'])}: **{r['item_name']}** il {r['item_level']} from {where}")
-    spec_txt = (spec or '').replace('beastmastery', 'beast mastery').title() or '?'
-    title = f"{m['name']} · {lvl} {spec_txt} {cls.title()}"
-    return {'title': title, 'description': '\n'.join(lines)[:4000], 'color': COLOR.get(cls, 0x888888)}
+                where = f"{r['craft_profession']} craft"
+            rows.append(f"`+{g:<2}` {gain_bar(g)}  {NICE.get(slot, slot)}: **{r['item_name']}**  \u00B7  {where}")
+        fields.append({'name': '\U0001F4DC  Quest and dungeon upgrades', 'value': '\n'.join(rows)[:1024]})
+    if not buys and not leads:
+        fields.append({'name': '\u2705  Nothing big to grab right now', 'value': 'Gear is solid for this level.'})
+    spec_txt = (spec or '').replace('beastmastery', 'beast mastery').title()
+    title = f"{m['name']}  \u00B7  {lvl} {(spec_txt + ' ') if spec_txt else ''}{cls.title()}"
+    return {'title': title, 'description': '\n'.join(desc), 'fields': fields, 'color': COLOR.get(cls, 0x888888)}
 
 
 def collect():
@@ -290,17 +320,19 @@ def build(members):
     ahd = json.load(open(os.path.join(DATA, 'power', 'power_ah.json')))
     LEADS = load_leads()
     sd = scan_date(ahd.get('scanDay'))
-    scan_txt = 'prices from the ' + (sd.strftime('%b %d') if sd else '?') + ' AH scan'
+    scan_txt = (sd.strftime('%b %d') if sd else '?') + ' prices'
     if not ahd.get('suffixNamesChecked'):
         scan_txt += ', suffix names unchecked'
     cards = [member_card(m, ITEMS, ahd['rows'], LEADS, scan_txt) for m in members]
     head = {'title': 'Power Check', 'color': 0xE8B964,
-            'description': (f"Gear check for everyone who played in the last {DAYS} days, from the Armory. "
-                            f"AH prices come from Kris's last scan ({sd.strftime('%b %d') if sd else '?'}), so a single listing may be gone. "
-                            "Leads are quest, dungeon and crafted gear from Blexas's lists. Updated nightly."),
+            'description': (f"Everyone who played in the last {DAYS} days, straight from the Armory. Updated nightly.\n\n"
+                            f"{meter(80)}  how geared you are for your level\n"
+                            "`+15` \u25B0\u25B0\u25B0\u25B1\u25B1  item level gain, one bar per +5\n"
+                            "\u26A0\uFE0F last one  only one was listed, it may be sold"),
             'footer': {'text': 'Push To Prod · ' + datetime.now(timezone.utc).strftime('%b %d %H:%M UTC')}}
     # Discord: at most 10 embeds and 6000 characters of embed text per message
-    def size(e): return len(e.get('title', '')) + len(e.get('description', '')) + len((e.get('footer') or {}).get('text', ''))
+    def size(e): return (len(e.get('title', '')) + len(e.get('description', '')) + len((e.get('footer') or {}).get('text', ''))
+                        + sum(len(f['name']) + len(f['value']) for f in e.get('fields') or []))
     msgs, chunk = [], [head]
     for c in cards:
         if len(chunk) == 10 or sum(size(e) for e in chunk) + size(c) > 5500:
