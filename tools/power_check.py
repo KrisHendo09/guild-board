@@ -299,9 +299,11 @@ def build(members):
                             f"AH prices come from Kris's last scan ({sd.strftime('%b %d') if sd else '?'}), so a single listing may be gone. "
                             "Leads are quest, dungeon and crafted gear from Blexas's lists. Updated nightly."),
             'footer': {'text': 'Push To Prod · ' + datetime.now(timezone.utc).strftime('%b %d %H:%M UTC')}}
+    # Discord: at most 10 embeds and 6000 characters of embed text per message
+    def size(e): return len(e.get('title', '')) + len(e.get('description', '')) + len((e.get('footer') or {}).get('text', ''))
     msgs, chunk = [], [head]
     for c in cards:
-        if len(chunk) == 10:
+        if len(chunk) == 10 or sum(size(e) for e in chunk) + size(c) > 5500:
             msgs.append(chunk); chunk = []
         chunk.append(c)
     if chunk:
@@ -319,8 +321,12 @@ def post(msgs):
     def call(method, url, body=None):
         data = json.dumps(body).encode() if body is not None else None
         req = urllib.request.Request(url, data=data, method=method, headers={'Content-Type': 'application/json', 'User-Agent': 'GuildBoard/3.0'})
-        with urllib.request.urlopen(req, timeout=30) as r:
-            return json.load(r) if r.status != 204 else None
+        try:
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return json.load(r) if r.status != 204 else None
+        except urllib.error.HTTPError as e:
+            print('Discord said', e.code, e.read()[:300].decode('utf-8', 'replace'))
+            raise
     for i, embeds in enumerate(msgs):
         body = {'username': 'Power Check', 'embeds': embeds, 'allowed_mentions': {'parse': []}}
         mid = ids[i] if i < len(ids) else None
