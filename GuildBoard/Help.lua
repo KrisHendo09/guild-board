@@ -58,6 +58,12 @@ local FEATURES = {
   { "Bag space", "The guild window lists everyone's bag sizes, fewest slots first, so you can see who needs bags.",
     "Type /gb. Each line reads like [6/8/8/8/8/20]: reagent bag, bags 1 to 4, then your backpack. 0 = empty bag slot.\n\n" ..
     "Q quiver, S soul shard bag, H herb bag, E enchanting bag. Those don't count toward the total. Thanks Blexas.", "1.6" },
+  { "Gear leads on ding (Blexas)", "When you level, chat names the best new gear for your spec and where to get it.",
+    "When you ding, Guild Board lists the top 3 new gear leads for your class and spec: quest rewards (with the quest and zone), " ..
+    "crafted items and good dungeon drops. Quests you already finished are skipped. These are leads, not a BiS guide.\n\n" ..
+    "- /gb gear upcoming: what unlocks next, nearest level first.\n- /gb gear past: what's open now and still worth having.\n" ..
+    "- /gb spec enhancement (your spec): if it guessed your spec wrong. /gb spec auto to guess again.\n- /gb gear off: stop the ding lines.\n\n" ..
+    "Lists by Blexas, built from the Forever Leveling BiS data.", "1.8" },
   { "Notes for offline guildies", "Right-click the minimap button > Notes: pick a guildie, type, Send.",
     "Right-click the minimap button and click Notes. Pick a guildie (green = online), type your note and click Send. " ..
     "The window shows your back-and-forth with them like an offline chat, and a note you get has a Reply button.\n\n" ..

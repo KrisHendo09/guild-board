@@ -2,6 +2,9 @@
 
 ## Guild Board
 
+### Unreleased
+- **Gear leads on ding (Blexas):** when you level, chat lists the top 3 new gear leads for your class and spec (quest rewards with the quest and zone, crafted items, good dungeon drops), skipping quests you already did. `/gb gear upcoming`, `/gb gear past`, `/gb spec <name>` if it guesses your spec wrong, `/gb gear off` to stop. Lists by Blexas from the Forever Leveling BiS data.
+
 ### 1.7.0 (2026-12-11)
 - **Loadout sync:** Sync guild now also shares the gear in your bags and bank (item ID, item level, required level and stat lines) and your talents (every talent with points, plus spent and unspent counts), so the board can pick upgrades and talent points for each member. The bank is remembered each time you open it.
 - **Notes window:** right-click the minimap button > Notes. Pick a guildie (green = online), type, Send. It shows your back-and-forth with them like an offline chat, marks your notes waiting or read, and an incoming note has a Reply button.

@@ -22,6 +22,8 @@ Notes.lua
 GearStats.lua
 GearIds.lua
 Loadout.lua
+GearLeadsData.lua
+GearLeads.lua
 Paste.lua
 Party.lua
 Tracker.lua
