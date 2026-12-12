@@ -1,0 +1,35 @@
+# Power Check: nightly gear cards for active guildies in #power-check (tools/power_check.py).
+# Gear and spec come from the WoW Forever Armory. AH prices come from data/power/power_ah.json, which is
+# refreshed from Kris's Auctionator scan (export_power.py on his PC), so the cards say how old the prices are.
+# Secrets: BLIZZARD_CLIENT_ID, BLIZZARD_CLIENT_SECRET, POWER_CHECK_WEBHOOK (the #power-check webhook).
+# Edits its own posts in place (message ids kept in the cache), so it never piles up.
+name: Power Check
+on:
+  schedule:
+    - cron: '13 10 * * *'      # 4:13 AM Central
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: {group: power-check, cancel-in-progress: false}
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Restore which messages to edit
+        uses: actions/cache@v4
+        with:
+          path: tools/out/power_state.json
+          key: power-state-${{ github.run_id }}
+          restore-keys: power-state-
+      - name: Build and post the cards
+        env:
+          BLIZZARD_CLIENT_ID: ${{ secrets.BLIZZARD_CLIENT_ID }}
+          BLIZZARD_CLIENT_SECRET: ${{ secrets.BLIZZARD_CLIENT_SECRET }}
+          POWER_CHECK_WEBHOOK: ${{ secrets.POWER_CHECK_WEBHOOK }}
+        run: |
+          if [ -z "$POWER_CHECK_WEBHOOK" ]; then python tools/power_check.py --dry; echo "No POWER_CHECK_WEBHOOK yet: built the cards, posted nothing."; else python tools/power_check.py; fi
