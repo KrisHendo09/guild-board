@@ -149,6 +149,9 @@ local function flags()
   if h.BS then f[#f + 1] = "bagspace" end
   if h.H then f[#f + 1] = "hearths" end
   if ns.toggleTracker then f[#f + 1] = "tracker" end
+  if h.BG then f[#f + 1] = "baggear" end
+  if h.TL then f[#f + 1] = "talents" end
+  if h.LN then f[#f + 1] = "notes" end
   return table.concat(f, ",")
 end
 local function sendFlags()

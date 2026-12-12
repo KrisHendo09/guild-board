@@ -21,6 +21,7 @@ BagSpace.lua
 Notes.lua
 GearStats.lua
 GearIds.lua
+Loadout.lua
 Paste.lua
 Party.lua
 Tracker.lua

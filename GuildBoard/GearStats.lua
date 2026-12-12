@@ -34,9 +34,10 @@ local function tipLines(slot)
 end
 
 -- keep only the lines that matter for comparing: stats, armor, weapon damage/speed, equip effects
-local function statString(slot)
+-- (shared: Loadout.lua uses the same format for gear in bags and the bank)
+local function statsFromLines(lines)
   local keep = {}
-  for i, t in ipairs(tipLines(slot)) do
+  for i, t in ipairs(lines or {}) do
     t = clean(t)
     if i > 1 and t ~= "" and (t:match("^%+%d") or t:match("^%-%d") or t:match("Armor$") or t:match("Block$")
       or t:match("Damage") or t:match("damage per second") or t:match("^Speed") or t:match("^Equip:")
@@ -47,6 +48,9 @@ local function statString(slot)
   end
   return table.concat(keep, ";"):sub(1, 190)
 end
+ns.statsFromLines = statsFromLines
+ns.gearStatClean = clean
+local function statString(slot) return statsFromLines(tipLines(slot)) end
 
 local function slotPayload(slot)
   local link = GetInventoryItemLink("player", slot)

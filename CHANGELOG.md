@@ -1,6 +1,7 @@
 # Changelog
 
 ## Unreleased
+- **Loadout sync:** Sync guild now also shares the gear in your bags and bank (item ID, item level, required level and stat lines) and your talents (every talent with points, plus spent and unspent counts), so the board can pick upgrades and talent points for each member. The bank is remembered each time you open it.
 - **Notes window:** right-click the minimap button > Notes. Pick a guildie (green = online), type, Send. It shows your back-and-forth with them like an offline chat, marks your notes waiting or read, and an incoming note has a Reply button.
 - **Notes for offline guildies:** `/gb tell <name> <note>` leaves a guildie a note. They get a popup the next time they log in (right away if they're online), and you get a chat line when they read it. Guildies' addons carry the note until it's delivered; it expires after 14 days. `/gb tell` on its own lists your notes still waiting. Officers can switch it off with `/gb disable notes`.
 - Removed "I need this": Alt+click item needs, the "Guild needs" tooltip lines and the mailbox Send needs button are gone. Nobody was using them.
