@@ -1,0 +1,11 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Guild Board 1.8.0: AH upgrades and gear leads",
+   "link": true,
+   "description": "**AH Upgrades:** open the auction house and click **Upgrades** (next to Filter). It searches the live AH for every gear slot, your armor type and weapons, usable at your level, and lists the best upgrade per slot: how big the jump is, what you wear now, and the price. Only gear with stats that suit your spec shows up. Click a row to open it and buy. Works without Auctionator.\n\n**Gear leads on ding** (thanks Blexas): when you level, chat names the top 3 new gear leads for your class and spec: quest rewards with the quest and zone, crafted items and good dungeon drops. `/gb gear upcoming` shows what unlocks next, `/gb gear past` what's open now, `/gb spec <name>` if it guesses your spec wrong, `/gb gear off` to stop.\n\n**Also new:** #power-check posts a gear card for everyone who played in the last 3 days, refreshed every night.\n\nBag gear sync now skips profession tools like the Skinning Knife and fishing poles.\n\nUpdate in the CurseForge app (Push To Prod: Guild Board, https://www.curseforge.com/wow/addons/push-to-prod-guild-board) or download from GitHub, then fully restart WoW."
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

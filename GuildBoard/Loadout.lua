@@ -74,9 +74,13 @@ end
 -- gear we compare: weapons (2) and armor (4), which covers shields, rings, necks, trinkets and cloaks
 local SKIP_LOC = { INVTYPE_BAG = true, INVTYPE_QUIVER = true, INVTYPE_TABARD = true, INVTYPE_BODY = true,
   INVTYPE_AMMO = true, INVTYPE_NON_EQUIP = true, INVTYPE_NON_EQUIP_IGNORE = true, [""] = true }
+-- profession tools aren't gear upgrades: Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles
+local TOOLS = { [7005] = true, [2901] = true, [5956] = true, [6256] = true, [6365] = true, [6366] = true, [6367] = true,
+  [12225] = true, [19022] = true, [19970] = true }
 local function isGear(link)
-  local ok, _, _, _, loc, _, classID = pcall(C_Item.GetItemInfoInstant, link)
+  local ok, itemID, _, _, loc, _, classID, subID = pcall(C_Item.GetItemInfoInstant, link)
   if not ok then return false end
+  if TOOLS[itemID] or (classID == 2 and subID == 20) then return false end    -- 20 = fishing pole
   return (classID == 2 or classID == 4) and type(loc) == "string" and not SKIP_LOC[loc]
 end
 

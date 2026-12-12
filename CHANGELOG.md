@@ -3,7 +3,10 @@
 ## Guild Board
 
 ### Unreleased
-- **AH upgrades:** an Upgrades button on the auction house. It searches the AH for every gear slot (your armor type and weapons, usable at your level), and lists the best piece per slot that beats what you wear, with a bar for the item level gain and the price. Random-suffix gear only shows when the suffix suits your spec. Click a row to open it and buy.
+
+### 1.8.0 (2026-12-12)
+- **Bag gear sync** leaves out profession tools (Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles).
+- **AH upgrades:** an Upgrades button on the auction house. It searches the AH for every gear slot (your armor type and weapons, usable at your level), and lists the best piece per slot that beats what you wear, with a bar for the item level gain and the price. Gear only shows when its stats suit your spec (no Strength on casters, no Intellect on rogues). Each row shows what you wear now. Click a row to open it and buy.
 - **Gear leads on ding (Blexas):** when you level, chat lists the top 3 new gear leads for your class and spec (quest rewards with the quest and zone, crafted items, good dungeon drops), skipping quests you already did. `/gb gear upcoming`, `/gb gear past`, `/gb spec <name>` if it guesses your spec wrong, `/gb gear off` to stop. Lists by Blexas from the Forever Leveling BiS data.
 
 ### 1.7.0 (2026-12-11)

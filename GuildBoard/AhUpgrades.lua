@@ -88,6 +88,7 @@ local function classToken() return select(2, UnitClass("player")) end
 -- ===== the search =====
 local results, queue, current, timer, scanning = {}, {}, nil, nil, false
 local panel, Refresh
+local statsFit
 
 local function equipLocOf(invID)
   local link = GetInventoryItemLink("player", invID)
@@ -157,9 +158,31 @@ local function fits(slot, r, ctx)
     if not rank then return end                       -- a suffix that doesn't suit your spec
   elseif (key.itemSuffix or 0) > 0 then
     rank = #ctx.kinds + 4                             -- random suffix we couldn't read: keep, but behind the rest
+  elseif not statsFit(key, ctx) then
+    return                                            -- named item with the wrong stats (Strength on a caster, etc.)
   end
   return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
     price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot }
+end
+
+-- named items: read the tooltip and skip pieces whose stats clearly belong to the other kind of class
+local CASTER_WORDS = { "Intellect", "Spirit", "Spell Power", "spell power", "healing", "Healing", "damage and healing", "mana per 5" }
+local PHYS_WORDS = { "Strength", "Agility", "Attack Power", "attack power" }
+local function has(line, words) for _, w in ipairs(words) do if line:find(w, 1, true) then return true end end end
+statsFit = function(key, ctx)
+  if not (C_TooltipInfo and C_TooltipInfo.GetItemKey) then return true end
+  local ok, data = pcall(C_TooltipInfo.GetItemKey, key.itemID, key.itemLevel or 0, key.itemSuffix or 0)
+  if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return true end
+  local caster, phys = false, false
+  for i = 2, #data.lines do
+    local t = data.lines[i] and data.lines[i].leftText
+    if type(t) == "string" and (t:find("^%+") or t:find("^Equip:")) then
+      caster = caster or has(t, CASTER_WORDS) or false
+      phys = phys or has(t, PHYS_WORDS) or false
+    end
+  end
+  if ctx.caster then return caster or not phys end
+  return phys or not caster
 end
 
 local ctx
@@ -211,7 +234,8 @@ local function startScan()
   local q, cls, lvl = buildQueue()
   local spec = ns.gearCurrentSpec and ns.gearCurrentSpec() or nil
   local weapons = set(WEAPONS[cls] or {})
-  ctx = { cls = cls, lvl = lvl, spec = spec, kinds = suffixList(cls, spec), weapons = weapons, mainLoc = equipLocOf(16),
+  local kinds = suffixList(cls, spec)
+  ctx = { cls = cls, lvl = lvl, spec = spec, kinds = kinds, caster = (kinds == CASTER or kinds == HEAL), weapons = weapons, mainLoc = equipLocOf(16),
     ranged = { k = "RANGED", label = "Ranged", inv = { 18 } } }
   ctx.ranged.have = equippedLevel(ctx.ranged)
   for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot) end
@@ -241,7 +265,7 @@ end
 
 local function makePanel()
   local p = CreateFrame("Frame", "GuildBoardAhUpgrades", AuctionHouseFrame, "BackdropTemplate")
-  p:SetSize(330, 440)
+  p:SetSize(330, 456)
   p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
   p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 16, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -254,7 +278,7 @@ local function makePanel()
   p.scan:SetSize(80, 20); p.scan:SetPoint("TOPRIGHT", -28, -8); p.scan:SetText("Search")
   p.scan:SetScript("OnClick", function() if not scanning then startScan() end end)
   p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  p.status:SetPoint("TOPLEFT", 12, -32); p.status:SetPoint("RIGHT", -12, 0); p.status:SetJustifyH("LEFT")
+  p.status:SetPoint("TOPLEFT", 12, -32); p.status:SetWidth(306); p.status:SetJustifyH("LEFT")
   p.rows = {}
   for i = 1, ROWS do
     local b = CreateFrame("Button", nil, p)
@@ -280,9 +304,10 @@ local function makePanel()
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)
     p.rows[i] = b
   end
-  p.foot = p:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
-  p.foot:SetPoint("BOTTOMLEFT", 12, 10); p.foot:SetPoint("RIGHT", -12, 0); p.foot:SetJustifyH("LEFT")
-  p.foot:SetText("Bar = item level gain (full at +25). Best piece per slot, usable within 10 levels.")
+  p.foot = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+  p.foot:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 10); p.foot:SetWidth(306); p.foot:SetJustifyH("LEFT")
+  p.foot:SetTextColor(0.62, 0.62, 0.62)
+  p.foot:SetText("Bar = item level gain (full at +25). Best piece per slot, usable within 10 levels of you.")
   return p
 end
 
@@ -301,7 +326,8 @@ function Refresh()
       b.bar:SetStatusBarColor(g >= 15 and 0.2 or g >= 8 and 1 or 0.7, g >= 15 and 1 or g >= 8 and 0.82 or 0.7, g >= 15 and 0.4 or 0)
       b.name:SetText(qualityHex(row.quality) .. row.name .. "|r")
       local warn = row.qty <= 1 and "  |cffff8040last one|r" or ""
-      b.sub:SetText(row.slot.label .. "  " .. GRAY .. "il " .. row.il .. "|r   " .. money(row.price) .. warn)
+      local now = (row.slot.have or 0) > 0 and ("il " .. row.slot.have .. " > " .. row.il) or ("il " .. row.il .. ", slot empty")
+      b.sub:SetText(row.slot.label .. "  " .. GRAY .. now .. "|r   " .. money(row.price) .. warn)
       b:Show()
     else
       b:Hide()
