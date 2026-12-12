@@ -329,7 +329,14 @@ local function addButton()
   if button or not AuctionHouseFrame then return end
   button = CreateFrame("Button", nil, AuctionHouseFrame, "UIPanelButtonTemplate")
   button:SetSize(90, 22); button:SetText("Upgrades")
-  button:SetPoint("TOPRIGHT", AuctionHouseFrame, "TOPRIGHT", -30, -30)
+  -- sits just left of the AH's Filter button so it never covers Search; top bar as a fallback
+  local sb = AuctionHouseFrame.SearchBar
+  local anchor = sb and (sb.FilterButton or sb.FilterDropdown)
+  if anchor then
+    button:SetPoint("RIGHT", anchor, "LEFT", -8, 0)
+  else
+    button:SetPoint("TOPRIGHT", AuctionHouseFrame, "TOPRIGHT", -40, -2)
+  end
   button:SetFrameStrata("HIGH")
   button:SetScript("OnClick", togglePanel)
   button:SetScript("OnEnter", function(self)
