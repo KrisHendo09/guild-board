@@ -88,7 +88,7 @@ local function classToken() return select(2, UnitClass("player")) end
 -- ===== the search =====
 local results, queue, current, timer, scanning = {}, {}, nil, nil, false
 local panel, Refresh
-local statsFit
+local statsOf
 
 local function equipLocOf(invID)
   local link = GetInventoryItemLink("player", invID)
@@ -150,29 +150,34 @@ local function fits(slot, r, ctx)
   local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
   local name = (info and info.itemName) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key.itemID)) or ("item " .. key.itemID)
   local quality = info and info.quality
-  local sfx = name:match("( of [%a' ]+)$")
-  local rank = #ctx.kinds + 2
-  if sfx and ALL_SUFFIX[sfx:sub(2)] then
-    rank = nil
-    for i, k in ipairs(ctx.kinds) do if k == sfx:sub(2) then rank = i end end
-    if not rank then return end                       -- a suffix that doesn't suit your spec
-  elseif (key.itemSuffix or 0) > 0 then
-    rank = #ctx.kinds + 4                             -- random suffix we couldn't read: keep, but behind the rest
-  elseif not statsFit(key, ctx) then
-    return                                            -- named item with the wrong stats (Strength on a caster, etc.)
+  -- the item's real stats come first: AH names can carry the wrong suffix ("of the Eagle" that is really Stamina + Arcane Resistance)
+  local caster, phys, known = statsOf(key)
+  local rank, weak = 1, false
+  if known then
+    if ctx.caster and phys and not caster then return end
+    if not ctx.caster and caster and not phys then return end
+    if not caster and not phys then weak = true; rank = 9 end          -- only Stamina, armor or resistances
+  else
+    local sfx = name:match("( of [%a' ]+)$")
+    rank = #ctx.kinds + 2
+    if sfx and ALL_SUFFIX[sfx:sub(2)] then
+      rank = nil
+      for i, k in ipairs(ctx.kinds) do if k == sfx:sub(2) then rank = i end end
+      if not rank then return end
+    end
   end
   return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
-    price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot }
+    price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot, weak = weak }
 end
 
 -- named items: read the tooltip and skip pieces whose stats clearly belong to the other kind of class
 local CASTER_WORDS = { "Intellect", "Spirit", "Spell Power", "spell power", "healing", "Healing", "damage and healing", "mana per 5" }
 local PHYS_WORDS = { "Strength", "Agility", "Attack Power", "attack power" }
 local function has(line, words) for _, w in ipairs(words) do if line:find(w, 1, true) then return true end end end
-statsFit = function(key, ctx)
-  if not (C_TooltipInfo and C_TooltipInfo.GetItemKey) then return true end
+statsOf = function(key)
+  if not (C_TooltipInfo and C_TooltipInfo.GetItemKey) then return end
   local ok, data = pcall(C_TooltipInfo.GetItemKey, key.itemID, key.itemLevel or 0, key.itemSuffix or 0)
-  if not ok or type(data) ~= "table" or type(data.lines) ~= "table" then return true end
+  if not ok or type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
   local caster, phys = false, false
   for i = 2, #data.lines do
     local t = data.lines[i] and data.lines[i].leftText
@@ -181,14 +186,14 @@ statsFit = function(key, ctx)
       phys = phys or has(t, PHYS_WORDS) or false
     end
   end
-  if ctx.caster then return caster or not phys end
-  return phys or not caster
+  return caster, phys, true
 end
 
 local ctx
 local function keep(slot, row)
   local cur = results[slot.k]
   local function better(a, b)
+    if a.weak ~= b.weak then return not a.weak end
     if a.gain ~= b.gain then return a.gain > b.gain end
     if a.rank ~= b.rank then return a.rank < b.rank end
     return a.price < b.price
@@ -315,7 +320,7 @@ function Refresh()
   if not panel then return end
   local list = {}
   for _, row in pairs(results) do list[#list + 1] = row end
-  table.sort(list, function(a, b) return a.gain > b.gain end)
+  table.sort(list, function(a, b) if a.weak ~= b.weak then return not a.weak end return a.gain > b.gain end)
   for i, b in ipairs(panel.rows) do
     local row = list[i]
     b.row = row
@@ -325,7 +330,7 @@ function Refresh()
       b.bar:SetValue(math.min(25, g))
       b.bar:SetStatusBarColor(g >= 15 and 0.2 or g >= 8 and 1 or 0.7, g >= 15 and 1 or g >= 8 and 0.82 or 0.7, g >= 15 and 0.4 or 0)
       b.name:SetText(qualityHex(row.quality) .. row.name .. "|r")
-      local warn = row.qty <= 1 and "  |cffff8040last one|r" or ""
+      local warn = (row.qty <= 1 and "  |cffff8040last one|r" or "") .. (row.weak and "  |cff9d9d9dstamina/resist only|r" or "")
       local now = (row.slot.have or 0) > 0 and ("il " .. row.slot.have .. " > " .. row.il) or ("il " .. row.il .. ", slot empty")
       b.sub:SetText(row.slot.label .. "  " .. GRAY .. now .. "|r   " .. money(row.price) .. warn)
       b:Show()

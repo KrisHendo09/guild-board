@@ -4,6 +4,9 @@
 
 ### Unreleased
 
+### 1.8.1 (2026-12-12)
+- **AH upgrades** now judge gear by its real stats from the tooltip, not by its name. Some AH names carry the wrong suffix (an "of the Eagle" ring that is really Stamina and Arcane Resistance). Pieces with only Stamina, armor or resistances are tagged and listed last. (thanks Slixx)
+
 ### 1.8.0 (2026-12-12)
 - **Bag gear sync** leaves out profession tools (Skinning Knife, Mining Pick, Blacksmith Hammer, fishing poles).
 - **AH upgrades:** an Upgrades button on the auction house. It searches the AH for every gear slot (your armor type and weapons, usable at your level), and lists the best piece per slot that beats what you wear, with a bar for the item level gain and the price. Gear only shows when its stats suit your spec (no Strength on casters, no Intellect on rogues). Each row shows what you wear now. Click a row to open it and buy.
