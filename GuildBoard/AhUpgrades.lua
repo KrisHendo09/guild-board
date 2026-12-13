@@ -160,7 +160,7 @@ local function fits(slot, r, ctx)
   end
   local have = useSlot.haveScore or 0
   local gain = score - have
-  if gain < math.max(1.5, have * 0.08) then return end                  -- has to be a real step up, not a side-grade
+  if gain < math.max(2, have * 0.05) then return end                  -- has to be a real step up, not a side-grade
   local rank, weak = 1, false
   return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
     price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot, weak = weak, score = score }
@@ -173,19 +173,49 @@ local function has(line, words) for _, w in ipairs(words) do if line:find(w, 1, 
 -- ===== stat value for your spec =====
 -- Each piece is scored by what its stats are worth to your spec (points of your main stat), not by item level.
 -- Rough, classic-style weights: good enough to tell Strength gear from Intellect gear and big upgrades from side-grades.
+-- weights are in "points of attack power" for physical specs and "points of spell power" for casters
 local W = {
-  str    = { Strength = 1, Agility = 0.6, ap = 0.5, Stamina = 0.25, Intellect = 0.1, crit = 10, hit = 10, dps = 4, armor = 0.02 },
-  agi    = { Agility = 1, Strength = 0.5, ap = 0.5, Stamina = 0.25, crit = 10, hit = 10, dps = 4, armor = 0.02 },
-  tank   = { Stamina = 1, Agility = 0.6, Strength = 0.6, armor = 0.05, defense = 1, avoid = 10, hit = 4, dps = 1 },
-  caster = { Intellect = 1, sp = 0.9, Spirit = 0.3, Stamina = 0.25, spellcrit = 10, spellhit = 10, mp5 = 1, armor = 0.005 },
-  heal   = { Intellect = 1, heal = 0.5, sp = 0.9, Spirit = 0.6, mp5 = 1.5, Stamina = 0.25, spellcrit = 8, armor = 0.005 },
+  str    = { Strength = 2, Agility = 1.2, ap = 1, Stamina = 0.3, crit = 20, hit = 20, dps = 14, armor = 0.03 },
+  agi    = { Agility = 2, Strength = 1, ap = 1, rap = 0.5, Stamina = 0.3, crit = 20, hit = 20, dps = 14, armor = 0.03 },
+  tank   = { Stamina = 1, Agility = 0.6, Strength = 0.6, defense = 1, avoid = 10, armor = 0.05, dps = 1 },
+  caster = { Intellect = 1, sp = 1.1, Spirit = 0.3, Stamina = 0.3, spellcrit = 12, spellhit = 12, mp5 = 1, armor = 0.005 },
+  heal   = { Intellect = 1, heal = 0.6, sp = 1.1, Spirit = 0.7, mp5 = 1.5, Stamina = 0.3, spellcrit = 8, armor = 0.005 },
+}
+-- Forever weights for specific specs (Kris, Dec 12 2026)
+local W_SPEC = {
+  -- Mental Dexterity turns 100% of Intellect into attack power; weapon DPS is worth about 14 AP per point
+  SHAMAN = { enhancement = { ap = 1, Strength = 2, Intellect = 1, Agility = 1.2, Stamina = 0.3, Spirit = 0, crit = 20, hit = 20, dps = 14, armor = 0.03 } },
+  PALADIN = { protection = { Stamina = 1, defense = 1, sp = 0.6, Intellect = 0.4, Strength = 0.4, Spirit = 0, avoid = 10, armor = 0.05, dps = 1 } },
+  DRUID = { feral = { Agility = 2, Strength = 2, ap = 1, Stamina = 0.3, crit = 20, hit = 20, dps = 0, armor = 0.05 } },   -- forms ignore weapon DPS
 }
 local function roleFor(kinds)
   if kinds == CASTER then return "caster" elseif kinds == HEAL then return "heal" elseif kinds == TANK then return "tank"
   elseif kinds == AGI or kinds == FERAL then return "agi" end
   return "str"
 end
+local function weightsFor(cls, spec)
+  return (W_SPEC[cls] or {})[spec or ""] or W[roleFor(suffixList(cls, spec))]
+end
+
 local LOADED_WORDS = { "Binds", "Armor", "Damage", "Requires", "Sell Price", "Durability", "Unique", "Soulbound" }
+local BASE = { strength = "Strength", agility = "Agility", stamina = "Stamina", intellect = "Intellect", spirit = "Spirit" }
+-- "+N <stat>" from a stat line, an "Equip: +N ..." line or an "Enchanted: ..." line
+local function statLine(body, add)
+  body = body:gsub("%.$", "")
+  local n, name = body:match("^%+(%d+) (.+)$")
+  if not n then name, n = body:match("^([%a ]+) %+(%d+)$") end        -- enchants sometimes read "Strength +5"
+  if not n then return end
+  name = name:lower()
+  if BASE[name] then add(BASE[name], n)
+  elseif name == "attack power" then add("ap", n)
+  elseif name:find("^attack power against") or name:find("^attack power when fighting") then add("ap", n * 0.3)   -- only vs one creature type
+  elseif name == "ranged attack power" then add("rap", n)
+  elseif name == "spell power" or name == "spell damage" or name == "spell damage and healing" then add("sp", n)
+  elseif name == "healing" or name == "healing power" or name == "healing spells" then add("heal", n)
+  elseif name == "defense" or name == "defense rating" or name == "defense skill" then add("defense", n)
+  elseif name:find("mana per 5") or name:find("mana every 5") then add("mp5", n)
+  end
+end
 local function parseStats(data)
   if type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
   local st, loaded = {}, false
@@ -193,28 +223,32 @@ local function parseStats(data)
   for i = 2, #data.lines do
     local t = data.lines[i] and data.lines[i].leftText
     if type(t) == "string" then
-      local n, stat = t:match("^%+(%d+) (%a+)$")
-      if n then add(stat, n) end
+      local body = t:gsub("^Enchanted: ", "")
+      body = body:match("^Equip: (.+)$") or body
+      statLine(body, add)
       local arm = t:match("^(%d+) Armor$"); if arm then add("armor", arm) end
       local dps = t:match("%(([%d%.]+) damage per second%)"); if dps then add("dps", dps) end
       local low = t:lower()
-      local v = low:match("attack power by (%d+)"); if v then add("ap", v) end
+      local v = low:match("increases attack power by (%d+)"); if v then add("ap", v) end
       v = low:match("damage and healing done by magical spells and effects by up to (%d+)"); if v then add("sp", v) end
       v = low:match("healing done by spells and effects by up to (%d+)"); if v then add("heal", v) end
-      v = low:match("(%d+) mana per 5"); if v then add("mp5", v) end
+      v = low:match("restores (%d+) mana per 5"); if v then add("mp5", v) end
       v = low:match("critical strike with spells by (%d+)%%"); if v then add("spellcrit", v)
       else v = low:match("critical strike by (%d+)%%"); if v then add("crit", v) end end
       v = low:match("hit with spells by (%d+)%%"); if v then add("spellhit", v)
       else v = low:match("chance to hit by (%d+)%%"); if v then add("hit", v) end end
       v = low:match("increased defense %+(%d+)"); if v then add("defense", v) end
-      v = low:match("chance to dodge an attack by (%d+)%%") or low:match("chance to parry an attack by (%d+)%%"); if v then add("avoid", v) end
+      v = low:match("chance to dodge an attack by (%d+)%%") or low:match("chance to parry an attack by (%d+)%%")
+        or low:match("chance to block attacks with a shield by (%d+)%%"); if v then add("avoid", v) end
       if has(t, LOADED_WORDS) then loaded = true end
     end
   end
   if loaded then return st end
 end
-local function scoreStats(st, role)
-  local w, s = W[role] or W.str, 0
+-- weights: a table from weightsFor(), or a role name
+local function scoreStats(st, w)
+  if type(w) ~= "table" then w = W[w] or W.str end
+  local s = 0
   for k, v in pairs(st or {}) do s = s + (w[k] or 0) * v end
   return s
 end
@@ -315,7 +349,7 @@ local function startScan()
   local kinds = suffixList(cls, spec)
   ctx = { cls = cls, lvl = lvl, spec = spec, kinds = kinds, caster = (kinds == CASTER or kinds == HEAL), weapons = weapons, mainLoc = equipLocOf(16),
     ranged = { k = "RANGED", label = "Ranged", inv = { 18 } }, deferred = {}, pass = 0, final = false }
-  ctx.role = roleFor(kinds)
+  ctx.role = weightsFor(cls, spec)
   ctx.ranged.have = equippedLevel(ctx.ranged); ctx.ranged.haveScore = wornScore(ctx.ranged, ctx.role)
   for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot); job.slot.haveScore = wornScore(job.slot, ctx.role) end
   wipe(results); queue = q; scanning = true
@@ -384,7 +418,7 @@ local function makePanel()
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     b.gain = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); b.gain:SetPoint("TOPLEFT", 0, -1); b.gain:SetWidth(30); b.gain:SetJustifyH("LEFT")
     b.bar = CreateFrame("StatusBar", nil, b); b.bar:SetSize(30, 5); b.bar:SetPoint("BOTTOMLEFT", 0, 3)
-    b.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar"); b.bar:SetMinMaxValues(0, 20)
+    b.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar"); b.bar:SetMinMaxValues(0, 40)
     b.bar.bg = b.bar:CreateTexture(nil, "BACKGROUND"); b.bar.bg:SetAllPoints(); b.bar.bg:SetColorTexture(0.2, 0.2, 0.2, 0.8)
     b.name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); b.name:SetPoint("TOPLEFT", 38, -1); b.name:SetWidth(222); b.name:SetJustifyH("LEFT"); b.name:SetWordWrap(false)
     b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); b.sub:SetPoint("BOTTOMLEFT", 38, 1); b.sub:SetWidth(222); b.sub:SetJustifyH("LEFT")
@@ -422,7 +456,7 @@ local function makePanel()
   p.foot = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   p.foot:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 10); p.foot:SetWidth(306); p.foot:SetJustifyH("LEFT")
   p.foot:SetTextColor(0.62, 0.62, 0.62)
-  p.foot:SetText("+N = stat gain for your spec, in points of your main stat. Best piece per slot, usable within 10 levels.")
+  p.foot:SetText("+N = upgrade value for your spec (attack power or spell power worth), new piece minus what you wear.")
   return p
 end
 
@@ -436,9 +470,9 @@ function Refresh()
     b.row = row
     if row then
       local g = math.max(1, math.floor(row.gain + 0.5))
-      b.gain:SetText((g >= 10 and GREEN or g >= 5 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
-      b.bar:SetValue(math.min(20, g))
-      b.bar:SetStatusBarColor(g >= 10 and 0.2 or g >= 5 and 1 or 0.7, g >= 10 and 1 or g >= 5 and 0.82 or 0.7, g >= 10 and 0.4 or 0)
+      b.gain:SetText((g >= 20 and GREEN or g >= 8 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
+      b.bar:SetValue(math.min(40, g))
+      b.bar:SetStatusBarColor(g >= 20 and 0.2 or g >= 8 and 1 or 0.7, g >= 20 and 1 or g >= 8 and 0.82 or 0.7, g >= 20 and 0.4 or 0)
       if row.name:find("^item %d+$") then
         local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(row.key)
         local nm = (info and info.itemName) or (C_Item.GetItemNameByID and C_Item.GetItemNameByID(row.key.itemID))
@@ -525,5 +559,5 @@ ev:SetScript("OnEvent", function(_, e)
 end)
 
 -- shared with EquipBest.lua (bag gear check) so both judge gear the same way
-ns.gearRules = { parseStats = parseStats, scoreStats = scoreStats, roleFor = roleFor, armorType = armorType, WEAPONS = WEAPONS, SHIELD_USERS = SHIELD_USERS, WAND_USERS = WAND_USERS,
+ns.gearRules = { parseStats = parseStats, scoreStats = scoreStats, roleFor = roleFor, weightsFor = weightsFor, armorType = armorType, WEAPONS = WEAPONS, SHIELD_USERS = SHIELD_USERS, WAND_USERS = WAND_USERS,
   suffixList = suffixList, CASTER = CASTER, HEAL = HEAL, has = has, CASTER_WORDS = CASTER_WORDS, PHYS_WORDS = PHYS_WORDS }

@@ -81,7 +81,7 @@ local function plan()
   if not r then return {} end
   local cls, lvl = select(2, UnitClass("player")), UnitLevel("player") or 1
   local spec = ns.gearCurrentSpec and ns.gearCurrentSpec() or nil
-  local role = r.roleFor(r.suffixList(cls, spec))
+  local role = r.weightsFor(cls, spec)
   local mainLoc = GetInventoryItemLink("player", 16) and select(4, instant(GetInventoryItemLink("player", 16)))
   local wearing2h = mainLoc == "INVTYPE_2HWEAPON"
   local cands = {}
@@ -113,7 +113,7 @@ local function plan()
   end
   local function beats(a, w)
     if not w.link then return a.score > 0 or a.il > 0 end
-    return a.score - w.score >= math.max(1, w.score * 0.05)       -- a real step up for your spec, not a side-grade
+    return a.score - w.score >= math.max(2, w.score * 0.05)       -- a real step up for your spec, not a side-grade
   end
   table.sort(cands, function(a, b) return a.score > b.score end)
   local swaps, used = {}, {}
@@ -170,7 +170,7 @@ local function makeWin()
   f.equip = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.equip:SetSize(110, 24); f.equip:SetPoint("BOTTOMRIGHT", -12, 12); f.equip:SetText("Equip")
   f.refresh = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.refresh:SetSize(90, 24); f.refresh:SetPoint("RIGHT", f.equip, "LEFT", -6, 0); f.refresh:SetText("Check again")
   f.note = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f.note:SetPoint("BOTTOMLEFT", 12, 18); f.note:SetWidth(190); f.note:SetJustifyH("LEFT")
-  f.note:SetTextColor(0.62, 0.62, 0.62); f.note:SetText("+N = stat gain for your spec. BoE items start unticked.")
+  f.note:SetTextColor(0.62, 0.62, 0.62); f.note:SetText("+N = upgrade value for your spec. BoE items start unticked.")
   return f
 end
 
@@ -182,7 +182,7 @@ local function fill()
     r.swap = s
     if s then
       local g = math.max(1, math.floor(s.gain + 0.5))
-      r.gain:SetText((g >= 10 and GREEN or g >= 5 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
+      r.gain:SetText((g >= 20 and GREEN or g >= 8 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
       r.top:SetText(s.label .. ":  " .. s.cand.link)
       local was = s.worn.link and (GRAY .. "replaces " .. "|r" .. s.worn.link .. GRAY .. " (il " .. s.worn.il .. ")|r") or (GRAY .. "slot is empty|r")
       r.sub:SetText(was .. (s.cand.boe and "  |cffff8040binds when equipped|r" or ""))

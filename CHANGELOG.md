@@ -3,6 +3,7 @@
 ## Guild Board
 
 ### Unreleased
+- **Forever stat weights:** Enhancement Shaman counts Strength 2, Agility 1.2, Intellect 1 (Mental Dexterity) and Attack Power 1, with weapon DPS worth about 14 AP per point; Protection Paladin counts Stamina and Defense first. "Equip: +N Attack Power" lines and enchants count now, and attack power against one creature type counts at 30%.
 - **Upgrade picks now judge stats, not item level:** AH Upgrades and Equip best gear score every piece by what its stats are worth to your spec (Strength and Agility for melee, Intellect and Spirit for healers, and so on, plus weapon damage) and compare it with what you wear. A higher item level with the wrong stats no longer shows up. The +N is the gain in points of your main stat.
 - **Report button** on each AH Upgrades row: if a pick looks wrong, click Report. Hover it to see when to report. It sends the item, its score, your class, spec and level to the addon maker.
 - **AH upgrades fix:** items whose stats the game hadn't loaded yet slipped through (an Intellect cape shown to an Enhancement Shaman). Now the panel waits for those items to load and checks them again, and never lists an item it couldn't check. Item names that show as "item 1234" fill in once they load.
