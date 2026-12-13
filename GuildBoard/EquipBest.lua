@@ -143,7 +143,7 @@ local win, rows = nil, {}
 local ROWS = 10
 local function makeWin()
   local f = CreateFrame("Frame", "GuildBoardEquipBest", UIParent, "BackdropTemplate")
-  f:SetSize(420, 96 + ROWS * 30); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
+  f:SetSize(460, 96 + ROWS * 30); f:SetPoint("CENTER"); f:SetFrameStrata("DIALOG")
   f:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 16, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
   f:SetBackdropColor(0.05, 0.05, 0.08, 0.96)
@@ -152,6 +152,7 @@ local function makeWin()
   tinsert(UISpecialFrames, "GuildBoardEquipBest")
   local t = f:CreateFontString(nil, "OVERLAY", "GameFontNormal"); t:SetPoint("TOPLEFT", 12, -10); t:SetText("Guild Board: best gear in your bags")
   local x = CreateFrame("Button", nil, f, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", 2, 2)
+  f.spec = ns.makeSpecPicker and ns.makeSpecPicker(f, 180); if f.spec then f.spec:SetPoint("TOPRIGHT", -30, -6) end
   f.status = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f.status:SetPoint("TOPLEFT", 12, -30); f.status:SetWidth(396); f.status:SetJustifyH("LEFT")
   for i = 1, ROWS do
     local r = CreateFrame("Frame", nil, f); r:SetSize(396, 28); r:SetPoint("TOPLEFT", 12, -48 - (i - 1) * 30)
@@ -230,8 +231,11 @@ local function open()
     win.refresh:SetScript("OnClick", fill)
   end
   win:Show(); fill()
+  if ns.gearSpecNudge then pcall(ns.gearSpecNudge) end
 end
 ns.openEquipBest = open
+ns.onGearSpecChanged = ns.onGearSpecChanged or {}
+table.insert(ns.onGearSpecChanged, function() if win and win:IsShown() then fill() end end)
 ns.toggleEquipBest = function() if win and win:IsShown() then win:Hide() else open() end end
 
 -- refresh the open window when bags change

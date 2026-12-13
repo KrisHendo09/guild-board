@@ -96,6 +96,30 @@ local function currentSpec()
   return ok and ns.gearSpecFromTalents(classToken(), spent) or nil, false
 end
 ns.gearCurrentSpec = function() return (currentSpec()) end
+-- for the spec picker in the AH Upgrades and Equip best gear windows
+ns.gearSpecChoices = function()
+  local t = {}
+  for _, tree in ipairs(SPECS[classToken()] or {}) do t[#t + 1] = tree[1] end
+  return t
+end
+ns.gearSpecState = function() return currentSpec() end           -- spec, true when picked by hand
+ns.gearSpecNice = nice
+ns.gearSpecPick = function(key)                                    -- nil = auto (from talents)
+  local d = db(); d.gearSpec = type(d.gearSpec) == "table" and d.gearSpec or {}
+  d.gearSpec[charKey()] = key
+  d.gearSpecConfirmed = type(d.gearSpecConfirmed) == "table" and d.gearSpecConfirmed or {}
+  d.gearSpecConfirmed[charKey()] = true
+  for _, f in ipairs(ns.onGearSpecChanged or {}) do pcall(f) end
+end
+-- one-time nudge per character the first time an upgrade window opens
+ns.gearSpecNudge = function()
+  local d = db(); d.gearSpecConfirmed = type(d.gearSpecConfirmed) == "table" and d.gearSpecConfirmed or {}
+  if d.gearSpecConfirmed[charKey()] then return end
+  d.gearSpecConfirmed[charKey()] = true
+  local spec, manual = currentSpec()
+  say("upgrades are weighted for " .. GOLD .. nice(spec) .. "|r" .. (manual and "" or " (guessed from your talents)") ..
+    ". Not your spec? Pick it with the Spec button at the top of this window.")
+end
 
 -- ===== the list =====
 local parsed, parsedClass

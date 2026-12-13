@@ -376,6 +376,48 @@ local function openRow(row)
   end
 end
 
+-- ===== spec picker (shared with EquipBest.lua) =====
+ns.onGearSpecChanged = ns.onGearSpecChanged or {}
+local function specLabel()
+  local spec, manual = (ns.gearSpecState or function() end)()
+  local n = ns.gearSpecNice and ns.gearSpecNice(spec) or (spec or "?")
+  return "Spec: " .. n .. (manual and "" or " (auto)")
+end
+function ns.makeSpecPicker(parent, width)
+  local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+  b:SetSize(width or 170, 20); b:SetText(specLabel())
+  local menu = CreateFrame("Frame", nil, b, "BackdropTemplate")
+  menu:SetPoint("TOPLEFT", b, "BOTTOMLEFT", 0, -2); menu:SetFrameStrata("DIALOG"); menu:Hide()
+  menu:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
+    tile = true, tileSize = 16, edgeSize = 12, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
+  menu:SetBackdropColor(0, 0, 0, 0.95)
+  local function build()
+    local opts = { { label = "Auto (from talents)", key = false } }
+    for _, k in ipairs(ns.gearSpecChoices and ns.gearSpecChoices() or {}) do
+      opts[#opts + 1] = { label = ns.gearSpecNice and ns.gearSpecNice(k) or k, key = k }
+    end
+    menu.btns = menu.btns or {}
+    for i, o in ipairs(opts) do
+      local mb = menu.btns[i] or CreateFrame("Button", nil, menu, "UIPanelButtonTemplate")
+      menu.btns[i] = mb
+      mb:SetSize((width or 170) - 12, 20); mb:SetPoint("TOP", 0, -6 - (i - 1) * 22); mb:SetText(o.label); mb:Show()
+      mb:SetScript("OnClick", function() menu:Hide(); if ns.gearSpecPick then ns.gearSpecPick(o.key or nil) end end)
+    end
+    for i = #opts + 1, #menu.btns do menu.btns[i]:Hide() end
+    menu:SetSize(width or 170, 12 + #opts * 22)
+  end
+  b:SetScript("OnClick", function() if menu:IsShown() then menu:Hide() else build(); menu:Show() end end)
+  b:SetScript("OnEnter", function(self)
+    GameTooltip:SetOwner(self, "ANCHOR_TOP"); GameTooltip:AddLine("Which spec to pick gear for")
+    GameTooltip:AddLine("Auto guesses from your talents. At low levels, or with points spread around, pick your spec here. Saved per character.", 1, 1, 1, true)
+    GameTooltip:Show()
+  end)
+  b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+  b.refresh = function() b:SetText(specLabel()) end
+  table.insert(ns.onGearSpecChanged, b.refresh)
+  return b
+end
+
 local reportedRows = {}
 reportRow = function(row, btn)
   if not row then return end
@@ -397,7 +439,7 @@ end
 
 local function makePanel()
   local p = CreateFrame("Frame", "GuildBoardAhUpgrades", AuctionHouseFrame, "BackdropTemplate")
-  p:SetSize(330, 456)
+  p:SetSize(330, 500)
   p:SetPoint("TOPLEFT", AuctionHouseFrame, "TOPRIGHT", 4, 0)
   p:SetBackdrop({ bgFile = "Interface\\Tooltips\\UI-Tooltip-Background", edgeFile = "Interface\\Tooltips\\UI-Tooltip-Border",
     tile = true, tileSize = 16, edgeSize = 14, insets = { left = 3, right = 3, top = 3, bottom = 3 } })
@@ -410,11 +452,12 @@ local function makePanel()
   p.scan:SetSize(80, 20); p.scan:SetPoint("TOPRIGHT", -28, -8); p.scan:SetText("Search")
   p.scan:SetScript("OnClick", function() if not scanning then startScan() end end)
   p.status = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
-  p.status:SetPoint("TOPLEFT", 12, -32); p.status:SetWidth(306); p.status:SetJustifyH("LEFT")
+  p.spec = ns.makeSpecPicker(p, 200); p.spec:SetPoint("TOPLEFT", 10, -30)
+  p.status:SetPoint("TOPLEFT", 12, -54); p.status:SetWidth(306); p.status:SetJustifyH("LEFT")
   p.rows = {}
   for i = 1, ROWS do
     local b = CreateFrame("Button", nil, p)
-    b:SetSize(306, 26); b:SetPoint("TOPLEFT", 12, -50 - (i - 1) * 27)
+    b:SetSize(306, 26); b:SetPoint("TOPLEFT", 12, -72 - (i - 1) * 27)
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     b.gain = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); b.gain:SetPoint("TOPLEFT", 0, -1); b.gain:SetWidth(30); b.gain:SetJustifyH("LEFT")
     b.bar = CreateFrame("StatusBar", nil, b); b.bar:SetSize(30, 5); b.bar:SetPoint("BOTTOMLEFT", 0, 3)
@@ -501,10 +544,14 @@ local function togglePanel()
   if not panel then panel = makePanel() end
   if panel:IsShown() then panel:Hide(); db().ahUpgradesOpen = false; return end
   panel:Show(); db().ahUpgradesOpen = true
+  if ns.gearSpecNudge then pcall(ns.gearSpecNudge) end
   Refresh()
   if not scanning and not next(results) then startScan() end
 end
 ns.toggleAhUpgrades = togglePanel
+table.insert(ns.onGearSpecChanged, function()
+  if panel and panel:IsShown() and AuctionHouseFrame and AuctionHouseFrame:IsShown() and not scanning then startScan() end
+end)
 
 local button
 local function addButton()
