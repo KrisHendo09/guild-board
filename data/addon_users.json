@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1797119097,
+ "updated": 1797205463,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -40,14 +40,14 @@
   },
   "Bubblegum": {
    "class": "Rogue",
-   "level": 19,
-   "seen": 1797111912,
+   "level": 20,
+   "seen": 1797123504,
    "version": "1.8.1"
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 37,
-   "seen": 1797116473,
+   "level": 38,
+   "seen": 1797145594,
    "version": "1.8.1"
   },
   "Damus": {
@@ -58,9 +58,9 @@
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 37,
-   "seen": 1797054841,
-   "version": "1.7.0"
+   "level": 38,
+   "seen": 1797145612,
+   "version": "1.8.1"
   },
   "Deadward": {
    "class": "Priest",
@@ -77,7 +77,7 @@
   "Dr": {
    "class": "Priest",
    "level": 20,
-   "seen": 1797117753,
+   "seen": 1797124038,
    "version": "1.8.1"
   },
   "Goldie": {
