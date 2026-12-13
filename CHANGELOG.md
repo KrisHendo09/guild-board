@@ -3,6 +3,7 @@
 ## Guild Board
 
 ### Unreleased
+- **AH upgrades fix:** items whose stats the game hadn't loaded yet slipped through (an Intellect cape shown to an Enhancement Shaman). Now the panel waits for those items to load and checks them again, and never lists an item it couldn't check. Item names that show as "item 1234" fill in once they load.
 - **Equip best gear:** open your bags and click Equip best gear (or `/gb equip`). It lists the gear in your bags that beats what you wear (armor type, weapons, level, item level, stats for your spec), you untick anything you want to skip, and one click puts it all on. Bind-on-equip items start unticked. Works with Bagnon too.
 
 ### 1.8.1 (2026-12-12)

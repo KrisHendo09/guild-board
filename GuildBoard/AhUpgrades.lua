@@ -153,19 +153,17 @@ local function fits(slot, r, ctx)
   -- the item's real stats come first: AH names can carry the wrong suffix ("of the Eagle" that is really Stamina + Arcane Resistance)
   local caster, phys, known = statsOf(key)
   local rank, weak = 1, false
-  if known then
-    if ctx.caster and phys and not caster then return end
-    if not ctx.caster and caster and not phys then return end
-    if not caster and not phys then weak = true; rank = 9 end          -- only Stamina, armor or resistances
-  else
-    local sfx = name:match("( of [%a' ]+)$")
-    rank = #ctx.kinds + 2
-    if sfx and ALL_SUFFIX[sfx:sub(2)] then
-      rank = nil
-      for i, k in ipairs(ctx.kinds) do if k == sfx:sub(2) then rank = i end end
-      if not rank then return end
+  if not known then
+    -- stats not loaded yet: ask the game for the item and look again after the search; never guess
+    if not ctx.final then
+      ctx.deferred[#ctx.deferred + 1] = { slot = slot, r = r }
+      if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, key.itemID) end
     end
+    return
   end
+  if ctx.caster and phys and not caster then return end
+  if not ctx.caster and caster and not phys then return end
+  if not caster and not phys then weak = true; rank = 9 end            -- only Stamina, armor or resistances
   return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
     price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot, weak = weak }
 end
@@ -174,19 +172,37 @@ end
 local CASTER_WORDS = { "Intellect", "Spirit", "Spell Power", "spell power", "healing", "Healing", "damage and healing", "mana per 5" }
 local PHYS_WORDS = { "Strength", "Agility", "Attack Power", "attack power" }
 local function has(line, words) for _, w in ipairs(words) do if line:find(w, 1, true) then return true end end end
-statsOf = function(key)
-  if not (C_TooltipInfo and C_TooltipInfo.GetItemKey) then return end
-  local ok, data = pcall(C_TooltipInfo.GetItemKey, key.itemID, key.itemLevel or 0, key.itemSuffix or 0)
-  if not ok or type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
-  local caster, phys = false, false
+local LOADED_WORDS = { "Binds", "Armor", "Damage", "Requires", "Sell Price", "Durability", "Unique" }
+local function readStats(data)
+  if type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
+  local caster, phys, loaded = false, false, false
   for i = 2, #data.lines do
     local t = data.lines[i] and data.lines[i].leftText
-    if type(t) == "string" and (t:find("^%+") or t:find("^Equip:")) then
-      caster = caster or has(t, CASTER_WORDS) or false
-      phys = phys or has(t, PHYS_WORDS) or false
+    if type(t) == "string" then
+      if t:find("^%+") or t:find("^Equip:") then
+        loaded = true
+        caster = caster or has(t, CASTER_WORDS) or false
+        phys = phys or has(t, PHYS_WORDS) or false
+      elseif has(t, LOADED_WORDS) then
+        loaded = true
+      end
     end
   end
-  return caster, phys, true
+  if loaded then return caster, phys, true end
+end
+-- the item's real stats from its tooltip; known = false when the game hasn't loaded the item yet
+statsOf = function(key)
+  if not C_TooltipInfo then return end
+  local c, p, known
+  if C_TooltipInfo.GetItemKey then
+    local ok, data = pcall(C_TooltipInfo.GetItemKey, key.itemID, key.itemLevel or 0, key.itemSuffix or 0)
+    if ok then c, p, known = readStats(data) end
+  end
+  if not known and (key.itemSuffix or 0) == 0 and C_TooltipInfo.GetItemByID then
+    local ok, data = pcall(C_TooltipInfo.GetItemByID, key.itemID)
+    if ok then c, p, known = readStats(data) end
+  end
+  return c, p, known
 end
 
 local ctx
@@ -217,7 +233,24 @@ function Next()
   if not scanning then return end
   if not (AuctionHouseFrame and AuctionHouseFrame:IsShown()) then scanning = false; Refresh(); return end
   local job = table.remove(queue, 1)
-  if not job then scanning = false; Refresh(); return end
+  if not job then
+    if #ctx.deferred > 0 and (ctx.pass or 0) < 2 then
+      ctx.pass = (ctx.pass or 0) + 1
+      ctx.final = ctx.pass == 2
+      local list = ctx.deferred; ctx.deferred = {}
+      panel.status:SetText(("Checking stats on %d more items..."):format(#list))
+      C_Timer.After(1.5, function()
+        if not scanning then return end
+        for _, d in ipairs(list) do
+          local slot, row = fits(d.slot, d.r, ctx)
+          if slot then keep(slot, row) end
+        end
+        Next()
+      end)
+      return
+    end
+    scanning = false; Refresh(); return
+  end
   if C_AuctionHouse.IsThrottledMessageSystemReady and not C_AuctionHouse.IsThrottledMessageSystemReady() then
     table.insert(queue, 1, job); C_Timer.After(0.5, Next); return
   end
@@ -241,7 +274,7 @@ local function startScan()
   local weapons = set(WEAPONS[cls] or {})
   local kinds = suffixList(cls, spec)
   ctx = { cls = cls, lvl = lvl, spec = spec, kinds = kinds, caster = (kinds == CASTER or kinds == HEAL), weapons = weapons, mainLoc = equipLocOf(16),
-    ranged = { k = "RANGED", label = "Ranged", inv = { 18 } } }
+    ranged = { k = "RANGED", label = "Ranged", inv = { 18 } }, deferred = {}, pass = 0, final = false }
   ctx.ranged.have = equippedLevel(ctx.ranged)
   for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot) end
   wipe(results); queue = q; scanning = true
@@ -329,6 +362,11 @@ function Refresh()
       b.gain:SetText((g >= 15 and GREEN or g >= 8 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
       b.bar:SetValue(math.min(25, g))
       b.bar:SetStatusBarColor(g >= 15 and 0.2 or g >= 8 and 1 or 0.7, g >= 15 and 1 or g >= 8 and 0.82 or 0.7, g >= 15 and 0.4 or 0)
+      if row.name:find("^item %d+$") then
+        local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(row.key)
+        local nm = (info and info.itemName) or (C_Item.GetItemNameByID and C_Item.GetItemNameByID(row.key.itemID))
+        if nm then row.name = nm; row.quality = row.quality or (info and info.quality) end
+      end
       b.name:SetText(qualityHex(row.quality) .. row.name .. "|r")
       local warn = (row.qty <= 1 and "  |cffff8040last one|r" or "") .. (row.weak and "  |cff9d9d9dstamina/resist only|r" or "")
       local now = (row.slot.have or 0) > 0 and ("il " .. row.slot.have .. " > " .. row.il) or ("il " .. row.il .. ", slot empty")
@@ -382,6 +420,8 @@ end
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("AUCTION_HOUSE_SHOW"); ev:RegisterEvent("AUCTION_HOUSE_CLOSED")
 ev:RegisterEvent("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED"); ev:RegisterEvent("AUCTION_HOUSE_BROWSE_FAILURE")
+ev:RegisterEvent("ITEM_KEY_ITEM_INFO_RECEIVED"); ev:RegisterEvent("GET_ITEM_INFO_RECEIVED")
+local nameTimer
 ev:SetScript("OnEvent", function(_, e)
   if e == "AUCTION_HOUSE_SHOW" then
     if not (C_AuctionHouse and C_AuctionHouse.SendBrowseQuery) then return end
@@ -395,6 +435,11 @@ ev:SetScript("OnEvent", function(_, e)
     if timer then timer:Cancel(); timer = nil end
   elseif e == "AUCTION_HOUSE_BROWSE_RESULTS_UPDATED" then
     if current then onResults() end
+  elseif e == "ITEM_KEY_ITEM_INFO_RECEIVED" or e == "GET_ITEM_INFO_RECEIVED" then
+    if panel and panel:IsShown() and not scanning and not nameTimer then
+      nameTimer = true
+      C_Timer.After(0.3, function() nameTimer = nil; Refresh() end)
+    end
   elseif e == "AUCTION_HOUSE_BROWSE_FAILURE" then
     if current then current = nil; C_Timer.After(1, Next) end
   end
