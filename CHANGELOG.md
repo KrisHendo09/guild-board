@@ -3,6 +3,8 @@
 ## Guild Board
 
 ### Unreleased
+- **Upgrade picks now judge stats, not item level:** AH Upgrades and Equip best gear score every piece by what its stats are worth to your spec (Strength and Agility for melee, Intellect and Spirit for healers, and so on, plus weapon damage) and compare it with what you wear. A higher item level with the wrong stats no longer shows up. The +N is the gain in points of your main stat.
+- **Report button** on each AH Upgrades row: if a pick looks wrong, click Report. Hover it to see when to report. It sends the item, its score, your class, spec and level to the addon maker.
 - **AH upgrades fix:** items whose stats the game hadn't loaded yet slipped through (an Intellect cape shown to an Enhancement Shaman). Now the panel waits for those items to load and checks them again, and never lists an item it couldn't check. Item names that show as "item 1234" fill in once they load.
 - **Equip best gear:** open your bags and click Equip best gear (or `/gb equip`). It lists the gear in your bags that beats what you wear (armor type, weapons, level, item level, stats for your spec), you untick anything you want to skip, and one click puts it all on. Bind-on-equip items start unticked. Works with Bagnon too.
 

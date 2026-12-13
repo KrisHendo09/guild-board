@@ -25,6 +25,13 @@ already released, and ships the fix on its own.
 removed + version), with status `fixed`, `queued`, `needs-kris`, `dev-build` or `cannot-reproduce`, the version
 it shipped in and the date. No player names in it (the repo is public). Skip anything already settled there.
 
+## Wrong-upgrade reports (added Dec 12, 2026)
+Entries in `guildErrors` with feature `ah-report` are not code errors. A guildie clicked Report on a row of the
+AH Upgrades panel because the pick looked wrong (the message holds class, spec, level, slot, item id:suffix, item
+level, the item's stat score vs what they wear, and the item name). Never change code for them. List each one in the
+day's Guild feedback note and in an "Addon request YYYY-MM-DD - AH upgrade reports.md" hand-off note so the addon dev
+chat can tune the stat weights, and log them in data/feedback.json as a bug from that guildie (status queued).
+
 ## Hotfix or weekly
 - **Hotfix, ship in this run:** a Lua error on the latest release seen by any guildie other than Kris alone, or a
   released feature that is broken for everyone.

@@ -88,7 +88,7 @@ local function classToken() return select(2, UnitClass("player")) end
 -- ===== the search =====
 local results, queue, current, timer, scanning = {}, {}, nil, nil, false
 local panel, Refresh
-local statsOf
+local statsOf, reportRow
 
 local function equipLocOf(invID)
   local link = GetInventoryItemLink("player", invID)
@@ -145,64 +145,104 @@ local function fits(slot, r, ctx)
   end
   local il = tonumber(key.itemLevel) or 0
   if il == 0 then il = select(4, (C_Item and C_Item.GetItemInfo or GetItemInfo)(key.itemID)) or 0 end
-  local gain = il - (useSlot.have or 0)
-  if gain < 3 then return end
   local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(key)
   local name = (info and info.itemName) or (C_Item and C_Item.GetItemNameByID and C_Item.GetItemNameByID(key.itemID)) or ("item " .. key.itemID)
   local quality = info and info.quality
-  -- the item's real stats come first: AH names can carry the wrong suffix ("of the Eagle" that is really Stamina + Arcane Resistance)
-  local caster, phys, known = statsOf(key)
-  local rank, weak = 1, false
+  -- judged by what the stats are worth to your spec (read from the tooltip; AH names can carry the wrong suffix)
+  local score, known = statsOf(key, ctx.role)
   if not known then
-    -- stats not loaded yet: ask the game for the item and look again after the search; never guess
+    -- not loaded yet: ask the game for the item and look again after the search; never guess
     if not ctx.final then
       ctx.deferred[#ctx.deferred + 1] = { slot = slot, r = r }
       if C_Item and C_Item.RequestLoadItemDataByID then pcall(C_Item.RequestLoadItemDataByID, key.itemID) end
     end
     return
   end
-  if ctx.caster and phys and not caster then return end
-  if not ctx.caster and caster and not phys then return end
-  if not caster and not phys then weak = true; rank = 9 end            -- only Stamina, armor or resistances
+  local have = useSlot.haveScore or 0
+  local gain = score - have
+  if gain < math.max(1.5, have * 0.08) then return end                  -- has to be a real step up, not a side-grade
+  local rank, weak = 1, false
   return useSlot, { result = r, key = key, name = name, quality = quality, il = il, gain = gain, rank = rank,
-    price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot, weak = weak }
+    price = r.minPrice or 0, qty = r.totalQuantity or 0, slot = useSlot, weak = weak, score = score }
 end
 
 -- named items: read the tooltip and skip pieces whose stats clearly belong to the other kind of class
 local CASTER_WORDS = { "Intellect", "Spirit", "Spell Power", "spell power", "healing", "Healing", "damage and healing", "mana per 5" }
 local PHYS_WORDS = { "Strength", "Agility", "Attack Power", "attack power" }
 local function has(line, words) for _, w in ipairs(words) do if line:find(w, 1, true) then return true end end end
-local LOADED_WORDS = { "Binds", "Armor", "Damage", "Requires", "Sell Price", "Durability", "Unique" }
-local function readStats(data)
+-- ===== stat value for your spec =====
+-- Each piece is scored by what its stats are worth to your spec (points of your main stat), not by item level.
+-- Rough, classic-style weights: good enough to tell Strength gear from Intellect gear and big upgrades from side-grades.
+local W = {
+  str    = { Strength = 1, Agility = 0.6, ap = 0.5, Stamina = 0.25, Intellect = 0.1, crit = 10, hit = 10, dps = 4, armor = 0.02 },
+  agi    = { Agility = 1, Strength = 0.5, ap = 0.5, Stamina = 0.25, crit = 10, hit = 10, dps = 4, armor = 0.02 },
+  tank   = { Stamina = 1, Agility = 0.6, Strength = 0.6, armor = 0.05, defense = 1, avoid = 10, hit = 4, dps = 1 },
+  caster = { Intellect = 1, sp = 0.9, Spirit = 0.3, Stamina = 0.25, spellcrit = 10, spellhit = 10, mp5 = 1, armor = 0.005 },
+  heal   = { Intellect = 1, heal = 0.5, sp = 0.9, Spirit = 0.6, mp5 = 1.5, Stamina = 0.25, spellcrit = 8, armor = 0.005 },
+}
+local function roleFor(kinds)
+  if kinds == CASTER then return "caster" elseif kinds == HEAL then return "heal" elseif kinds == TANK then return "tank"
+  elseif kinds == AGI or kinds == FERAL then return "agi" end
+  return "str"
+end
+local LOADED_WORDS = { "Binds", "Armor", "Damage", "Requires", "Sell Price", "Durability", "Unique", "Soulbound" }
+local function parseStats(data)
   if type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
-  local caster, phys, loaded = false, false, false
+  local st, loaded = {}, false
+  local function add(k, v) st[k] = (st[k] or 0) + (tonumber(v) or 0); loaded = true end
   for i = 2, #data.lines do
     local t = data.lines[i] and data.lines[i].leftText
     if type(t) == "string" then
-      if t:find("^%+") or t:find("^Equip:") then
-        loaded = true
-        caster = caster or has(t, CASTER_WORDS) or false
-        phys = phys or has(t, PHYS_WORDS) or false
-      elseif has(t, LOADED_WORDS) then
-        loaded = true
-      end
+      local n, stat = t:match("^%+(%d+) (%a+)$")
+      if n then add(stat, n) end
+      local arm = t:match("^(%d+) Armor$"); if arm then add("armor", arm) end
+      local dps = t:match("%(([%d%.]+) damage per second%)"); if dps then add("dps", dps) end
+      local low = t:lower()
+      local v = low:match("attack power by (%d+)"); if v then add("ap", v) end
+      v = low:match("damage and healing done by magical spells and effects by up to (%d+)"); if v then add("sp", v) end
+      v = low:match("healing done by spells and effects by up to (%d+)"); if v then add("heal", v) end
+      v = low:match("(%d+) mana per 5"); if v then add("mp5", v) end
+      v = low:match("critical strike with spells by (%d+)%%"); if v then add("spellcrit", v)
+      else v = low:match("critical strike by (%d+)%%"); if v then add("crit", v) end end
+      v = low:match("hit with spells by (%d+)%%"); if v then add("spellhit", v)
+      else v = low:match("chance to hit by (%d+)%%"); if v then add("hit", v) end end
+      v = low:match("increased defense %+(%d+)"); if v then add("defense", v) end
+      v = low:match("chance to dodge an attack by (%d+)%%") or low:match("chance to parry an attack by (%d+)%%"); if v then add("avoid", v) end
+      if has(t, LOADED_WORDS) then loaded = true end
     end
   end
-  if loaded then return caster, phys, true end
+  if loaded then return st end
 end
--- the item's real stats from its tooltip; known = false when the game hasn't loaded the item yet
-statsOf = function(key)
+local function scoreStats(st, role)
+  local w, s = W[role] or W.str, 0
+  for k, v in pairs(st or {}) do s = s + (w[k] or 0) * v end
+  return s
+end
+-- score of an AH item for your spec; known = false when the game hasn't loaded the item yet
+statsOf = function(key, role)
   if not C_TooltipInfo then return end
-  local c, p, known
+  local st
   if C_TooltipInfo.GetItemKey then
     local ok, data = pcall(C_TooltipInfo.GetItemKey, key.itemID, key.itemLevel or 0, key.itemSuffix or 0)
-    if ok then c, p, known = readStats(data) end
+    if ok then st = parseStats(data) end
   end
-  if not known and (key.itemSuffix or 0) == 0 and C_TooltipInfo.GetItemByID then
+  if not st and (key.itemSuffix or 0) == 0 and C_TooltipInfo.GetItemByID then
     local ok, data = pcall(C_TooltipInfo.GetItemByID, key.itemID)
-    if ok then c, p, known = readStats(data) end
+    if ok then st = parseStats(data) end
   end
-  return c, p, known
+  if st then return scoreStats(st, role), true end
+end
+local function wornScore(slot, role)
+  local low
+  for _, inv in ipairs(slot.inv) do
+    local sc = 0
+    if GetInventoryItemLink("player", inv) and C_TooltipInfo and C_TooltipInfo.GetInventoryItem then
+      local ok, data = pcall(C_TooltipInfo.GetInventoryItem, "player", inv)
+      sc = ok and scoreStats(parseStats(data), role) or 0
+    end
+    low = (low == nil or sc < low) and sc or low
+  end
+  return low or 0
 end
 
 local ctx
@@ -275,8 +315,9 @@ local function startScan()
   local kinds = suffixList(cls, spec)
   ctx = { cls = cls, lvl = lvl, spec = spec, kinds = kinds, caster = (kinds == CASTER or kinds == HEAL), weapons = weapons, mainLoc = equipLocOf(16),
     ranged = { k = "RANGED", label = "Ranged", inv = { 18 } }, deferred = {}, pass = 0, final = false }
-  ctx.ranged.have = equippedLevel(ctx.ranged)
-  for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot) end
+  ctx.role = roleFor(kinds)
+  ctx.ranged.have = equippedLevel(ctx.ranged); ctx.ranged.haveScore = wornScore(ctx.ranged, ctx.role)
+  for _, job in ipairs(q) do job.slot.have = equippedLevel(job.slot); job.slot.haveScore = wornScore(job.slot, ctx.role) end
   wipe(results); queue = q; scanning = true
   Refresh(); Next()
 end
@@ -299,6 +340,25 @@ local function openRow(row)
     local base = row.name:gsub(" of [%a' ]+$", "")
     pcall(function() AuctionHouseFrame.SearchBar:SetSearchText(base); AuctionHouseFrame.SearchBar:StartSearch() end)
   end
+end
+
+local reportedRows = {}
+reportRow = function(row, btn)
+  if not row then return end
+  local k = row.key
+  local id = k.itemID .. ":" .. (k.itemSuffix or 0)
+  if reportedRows[id] then print(GREEN .. "Guild Board|r: already reported, thanks."); return end
+  reportedRows[id] = true
+  local c = ctx or {}
+  local msg = ("%s %s L%d | %s | item %s il%d | score %.1f vs worn %.1f | %s"):format(c.cls or "?", c.spec or "auto", c.lvl or 0,
+    row.slot.label, id, row.il or 0, row.score or 0, row.slot.haveScore or 0, (row.name or ""):sub(1, 40))
+  msg = msg:gsub("[%^|\n\r]", "/"):sub(1, 140)
+  local me = (ns.me and ns.me()) or UnitName("player") or "?"
+  -- keep it in your own log (the maintainer's copy reads it there) and send it to the guild channel
+  if ns.handlers and ns.handlers.B then pcall(ns.handlers.B, me, { ns.version and ns.version() or "?", "ah-report", 1, msg }) end
+  if ns.send then pcall(ns.send, table.concat({ "B", ns.version and ns.version() or "?", "ah-report", 1, msg }, ns.SEP or "^")) end
+  if btn then btn:SetText("Sent"); btn:Disable() end
+  print(GREEN .. "Guild Board|r: reported " .. (row.name or "that item") .. ". Thanks, it helps fix the upgrade picks.")
 end
 
 local function makePanel()
@@ -324,11 +384,28 @@ local function makePanel()
     b:SetHighlightTexture("Interface\\QuestFrame\\UI-QuestTitleHighlight", "ADD")
     b.gain = b:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall"); b.gain:SetPoint("TOPLEFT", 0, -1); b.gain:SetWidth(30); b.gain:SetJustifyH("LEFT")
     b.bar = CreateFrame("StatusBar", nil, b); b.bar:SetSize(30, 5); b.bar:SetPoint("BOTTOMLEFT", 0, 3)
-    b.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar"); b.bar:SetMinMaxValues(0, 25)
+    b.bar:SetStatusBarTexture("Interface\\TargetingFrame\\UI-StatusBar"); b.bar:SetMinMaxValues(0, 20)
     b.bar.bg = b.bar:CreateTexture(nil, "BACKGROUND"); b.bar.bg:SetAllPoints(); b.bar.bg:SetColorTexture(0.2, 0.2, 0.2, 0.8)
-    b.name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); b.name:SetPoint("TOPLEFT", 38, -1); b.name:SetWidth(268); b.name:SetJustifyH("LEFT"); b.name:SetWordWrap(false)
-    b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); b.sub:SetPoint("BOTTOMLEFT", 38, 1); b.sub:SetWidth(268); b.sub:SetJustifyH("LEFT")
+    b.name = b:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); b.name:SetPoint("TOPLEFT", 38, -1); b.name:SetWidth(222); b.name:SetJustifyH("LEFT"); b.name:SetWordWrap(false)
+    b.sub = b:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall"); b.sub:SetPoint("BOTTOMLEFT", 38, 1); b.sub:SetWidth(222); b.sub:SetJustifyH("LEFT")
     b:SetScript("OnClick", function(self) openRow(self.row) end)
+    b.report = CreateFrame("Button", nil, b, "UIPanelButtonTemplate")
+    b.report:SetSize(46, 18); b.report:SetPoint("RIGHT", 0, 0); b.report:SetText("Report")
+    local fs = b.report:GetFontString(); if fs then fs:SetFontObject("GameFontNormalSmall") end
+    b.report:SetScript("OnClick", function() reportRow(b.row, b.report) end)
+    b.report:SetScript("OnEnter", function(self)
+      GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+      GameTooltip:AddLine("Report a wrong upgrade")
+      GameTooltip:AddLine("Report it when:", 1, 0.82, 0)
+      GameTooltip:AddLine("- its stats don't fit your spec (Intellect on a warrior, Strength on a mage)", 1, 1, 1, true)
+      GameTooltip:AddLine("- it isn't really better than what you're wearing", 1, 1, 1, true)
+      GameTooltip:AddLine("- it's the wrong slot, armor type or a weapon you can't use", 1, 1, 1, true)
+      GameTooltip:AddLine("Don't report:", 1, 0.82, 0)
+      GameTooltip:AddLine("- a price that changed or an item that sold (the AH moves fast)", 1, 1, 1, true)
+      GameTooltip:AddLine("Sends the item, its stats score, your class, spec and level to the addon maker. Nothing else.", 0.62, 0.62, 0.62, true)
+      GameTooltip:Show()
+    end)
+    b.report:SetScript("OnLeave", function() GameTooltip:Hide() end)
     b:SetScript("OnEnter", function(self)
       if not self.row then return end
       GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
@@ -345,7 +422,7 @@ local function makePanel()
   p.foot = p:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
   p.foot:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 10); p.foot:SetWidth(306); p.foot:SetJustifyH("LEFT")
   p.foot:SetTextColor(0.62, 0.62, 0.62)
-  p.foot:SetText("Bar = item level gain (full at +25). Best piece per slot, usable within 10 levels of you.")
+  p.foot:SetText("+N = stat gain for your spec, in points of your main stat. Best piece per slot, usable within 10 levels.")
   return p
 end
 
@@ -358,18 +435,20 @@ function Refresh()
     local row = list[i]
     b.row = row
     if row then
-      local g = row.gain
-      b.gain:SetText((g >= 15 and GREEN or g >= 8 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
-      b.bar:SetValue(math.min(25, g))
-      b.bar:SetStatusBarColor(g >= 15 and 0.2 or g >= 8 and 1 or 0.7, g >= 15 and 1 or g >= 8 and 0.82 or 0.7, g >= 15 and 0.4 or 0)
+      local g = math.max(1, math.floor(row.gain + 0.5))
+      b.gain:SetText((g >= 10 and GREEN or g >= 5 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
+      b.bar:SetValue(math.min(20, g))
+      b.bar:SetStatusBarColor(g >= 10 and 0.2 or g >= 5 and 1 or 0.7, g >= 10 and 1 or g >= 5 and 0.82 or 0.7, g >= 10 and 0.4 or 0)
       if row.name:find("^item %d+$") then
         local info = C_AuctionHouse.GetItemKeyInfo and C_AuctionHouse.GetItemKeyInfo(row.key)
         local nm = (info and info.itemName) or (C_Item.GetItemNameByID and C_Item.GetItemNameByID(row.key.itemID))
         if nm then row.name = nm; row.quality = row.quality or (info and info.quality) end
       end
       b.name:SetText(qualityHex(row.quality) .. row.name .. "|r")
+      local rid = row.key.itemID .. ":" .. (row.key.itemSuffix or 0)
+      if reportedRows[rid] then b.report:SetText("Sent"); b.report:Disable() else b.report:SetText("Report"); b.report:Enable() end
       local warn = (row.qty <= 1 and "  |cffff8040last one|r" or "") .. (row.weak and "  |cff9d9d9dstamina/resist only|r" or "")
-      local now = (row.slot.have or 0) > 0 and ("il " .. row.slot.have .. " > " .. row.il) or ("il " .. row.il .. ", slot empty")
+      local now = (row.slot.have or 0) > 0 and ("il " .. row.il) or ("il " .. row.il .. ", slot empty")
       b.sub:SetText(row.slot.label .. "  " .. GRAY .. now .. "|r   " .. money(row.price) .. warn)
       b:Show()
     else
@@ -446,5 +525,5 @@ ev:SetScript("OnEvent", function(_, e)
 end)
 
 -- shared with EquipBest.lua (bag gear check) so both judge gear the same way
-ns.gearRules = { armorType = armorType, WEAPONS = WEAPONS, SHIELD_USERS = SHIELD_USERS, WAND_USERS = WAND_USERS,
+ns.gearRules = { parseStats = parseStats, scoreStats = scoreStats, roleFor = roleFor, armorType = armorType, WEAPONS = WEAPONS, SHIELD_USERS = SHIELD_USERS, WAND_USERS = WAND_USERS,
   suffixList = suffixList, CASTER = CASTER, HEAL = HEAL, has = has, CASTER_WORDS = CASTER_WORDS, PHYS_WORDS = PHYS_WORDS }

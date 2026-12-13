@@ -37,36 +37,24 @@ local function ilvl(link)
 end
 local function reqLevel(link) return tonumber((select(5, C_Item.GetItemInfo(link)))) or 0 end
 
--- stats from a tooltip: does it have caster stats, physical stats? (nil when the game hasn't loaded it yet)
-local function stats(data)
-  if type(data) ~= "table" or type(data.lines) ~= "table" or #data.lines < 2 then return end
-  local r, caster, phys, boe, bound = R(), false, false, false, false
-  for i = 2, #data.lines do
-    local t = data.lines[i] and data.lines[i].leftText
-    if type(t) == "string" then
-      if t:find("^%+") or t:find("^Equip:") then
-        caster = caster or r.has(t, r.CASTER_WORDS) or false
-        phys = phys or r.has(t, r.PHYS_WORDS) or false
-      end
-      if t == (ITEM_BIND_ON_EQUIP or "Binds when equipped") then boe = true end
-      if t == (ITEM_SOULBOUND or "Soulbound") then bound = true end
-    end
+-- what a piece is worth to your spec (same scoring as the AH Upgrades panel), and whether it binds when equipped
+local function readBag(bag, slot, role)
+  local ok, d = pcall(C_TooltipInfo.GetBagItem, bag, slot)
+  if not ok or type(d) ~= "table" then return end
+  local st = R().parseStats(d)
+  if not st then return end
+  local boe, bound = false, false
+  for i = 2, #(d.lines or {}) do
+    local t = d.lines[i] and d.lines[i].leftText
+    if t == (ITEM_BIND_ON_EQUIP or "Binds when equipped") then boe = true end
+    if t == (ITEM_SOULBOUND or "Soulbound") then bound = true end
   end
-  return { caster = caster, phys = phys, boe = boe and not bound }
+  return R().scoreStats(st, role), boe and not bound
 end
-local function bagStats(bag, slot)
-  local ok, d = pcall(C_TooltipInfo.GetBagItem, bag, slot); return ok and stats(d) or nil
-end
-local function wornStats(inv)
-  local ok, d = pcall(C_TooltipInfo.GetInventoryItem, "player", inv); return ok and stats(d) or nil
-end
--- 2 = fits your spec, 1 = only Stamina/armor/resistances, 0 = wrong kind of stats, 1 when unknown
-local function fitScore(s, caster)
-  if not s then return 1 end
-  if caster then
-    if s.caster then return 2 elseif s.phys then return 0 else return 1 end
-  end
-  if s.phys then return 2 elseif s.caster then return 0 else return 1 end
+local function readWorn(inv, role)
+  local ok, d = pcall(C_TooltipInfo.GetInventoryItem, "player", inv)
+  if not ok then return 0 end
+  return R().scoreStats(R().parseStats(d), role)
 end
 
 local function canUse(slot, c, s, cls, lvl)
@@ -93,8 +81,7 @@ local function plan()
   if not r then return {} end
   local cls, lvl = select(2, UnitClass("player")), UnitLevel("player") or 1
   local spec = ns.gearCurrentSpec and ns.gearCurrentSpec() or nil
-  local kinds = r.suffixList(cls, spec)
-  local caster = (kinds == r.CASTER or kinds == r.HEAL)
+  local role = r.roleFor(r.suffixList(cls, spec))
   local mainLoc = GetInventoryItemLink("player", 16) and select(4, instant(GetInventoryItemLink("player", 16)))
   local wearing2h = mainLoc == "INVTYPE_2HWEAPON"
   local cands = {}
@@ -105,10 +92,9 @@ local function plan()
         local itemID, _, _, loc, _, c, s = instant(link)
         for _, sl in ipairs(SLOTS) do
           if sl.loc[loc] and reqLevel(link) <= lvl and canUse(sl, c, s, cls, lvl) then
-            local st = bagStats(bag, slot)
-            local fit = fitScore(st, caster)
-            if fit > 0 then
-              cands[#cands + 1] = { bag = bag, slot = slot, link = link, il = ilvl(link), fit = fit, boe = st and st.boe, sl = sl, itemID = itemID }
+            local score, boe = readBag(bag, slot, role)
+            if score then
+              cands[#cands + 1] = { bag = bag, slot = slot, link = link, il = ilvl(link), score = score, boe = boe, sl = sl, itemID = itemID }
             end
           end
         end
@@ -121,16 +107,15 @@ local function plan()
     for _, inv in ipairs(sl.inv) do
       if not worn[inv] then
         local link = GetInventoryItemLink("player", inv)
-        worn[inv] = { link = link, il = ilvl(link), fit = link and fitScore(wornStats(inv), caster) or 0 }
+        worn[inv] = { link = link, il = ilvl(link), score = link and readWorn(inv, role) or 0 }
       end
     end
   end
   local function beats(a, w)
-    if not w.link then return true end
-    if a.fit ~= w.fit then return a.fit > w.fit and a.il >= w.il - 3 end   -- right stats win unless far lower level
-    return a.il > w.il
+    if not w.link then return a.score > 0 or a.il > 0 end
+    return a.score - w.score >= math.max(1, w.score * 0.05)       -- a real step up for your spec, not a side-grade
   end
-  table.sort(cands, function(a, b) if a.fit ~= b.fit then return a.fit > b.fit end return a.il > b.il end)
+  table.sort(cands, function(a, b) return a.score > b.score end)
   local swaps, used = {}, {}
   for _, sl in ipairs(SLOTS) do
     local skip = (sl.weapon == "2h" and not wearing2h and GetInventoryItemLink("player", 16))
@@ -142,7 +127,7 @@ local function plan()
           local key = a.bag .. ":" .. a.slot
           if a.sl == sl and not used[key] and beats(a, w) then
             used[key] = true
-            swaps[#swaps + 1] = { cand = a, inv = inv, worn = w, label = sl.label, gain = a.il - (w.il or 0) }
+            swaps[#swaps + 1] = { cand = a, inv = inv, worn = w, label = sl.label, gain = a.score - (w.score or 0) }
             break
           end
         end
@@ -185,7 +170,7 @@ local function makeWin()
   f.equip = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.equip:SetSize(110, 24); f.equip:SetPoint("BOTTOMRIGHT", -12, 12); f.equip:SetText("Equip")
   f.refresh = CreateFrame("Button", nil, f, "UIPanelButtonTemplate"); f.refresh:SetSize(90, 24); f.refresh:SetPoint("RIGHT", f.equip, "LEFT", -6, 0); f.refresh:SetText("Check again")
   f.note = f:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall"); f.note:SetPoint("BOTTOMLEFT", 12, 18); f.note:SetWidth(190); f.note:SetJustifyH("LEFT")
-  f.note:SetTextColor(0.62, 0.62, 0.62); f.note:SetText("Bind-on-equip items start unticked.")
+  f.note:SetTextColor(0.62, 0.62, 0.62); f.note:SetText("+N = stat gain for your spec. BoE items start unticked.")
   return f
 end
 
@@ -196,12 +181,11 @@ local function fill()
     local s = swaps[i]
     r.swap = s
     if s then
-      local g = s.gain
-      r.gain:SetText((g >= 8 and GREEN or g > 0 and GOLD or GRAY) .. (g >= 0 and "+" or "") .. g .. "|r")
+      local g = math.max(1, math.floor(s.gain + 0.5))
+      r.gain:SetText((g >= 10 and GREEN or g >= 5 and GOLD or "|cffffffff") .. "+" .. g .. "|r")
       r.top:SetText(s.label .. ":  " .. s.cand.link)
       local was = s.worn.link and (GRAY .. "replaces " .. "|r" .. s.worn.link .. GRAY .. " (il " .. s.worn.il .. ")|r") or (GRAY .. "slot is empty|r")
-      local why = (s.cand.fit > (s.worn.fit or 0) and s.worn.link) and "  |cff33ff99better stats|r" or ""
-      r.sub:SetText(was .. why .. (s.cand.boe and "  |cffff8040binds when equipped|r" or ""))
+      r.sub:SetText(was .. (s.cand.boe and "  |cffff8040binds when equipped|r" or ""))
       r.check:SetChecked(not s.cand.boe)
       r:Show()
     else
