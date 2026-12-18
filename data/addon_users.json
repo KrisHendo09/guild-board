@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1797464662,
+ "updated": 1797637470,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -14,6 +14,12 @@
    "seen": 1796720448,
    "version": "1.6.4"
   },
+  "Bald": {
+   "class": "Mage",
+   "level": 8,
+   "seen": 1797305405,
+   "version": null
+  },
   "Bb": {
    "class": "Warrior",
    "level": 36,
@@ -22,8 +28,8 @@
   },
   "Betty": {
    "class": "Mage",
-   "level": 23,
-   "seen": 1796591580,
+   "level": 28,
+   "seen": 1797482209,
    "version": null
   },
   "Bigbad": {
@@ -35,13 +41,13 @@
   "Blexas": {
    "class": "Hunter",
    "level": 33,
-   "seen": 1796881093,
+   "seen": 1797561077,
    "version": "1.6.4"
   },
   "Bubblegum": {
    "class": "Rogue",
    "level": 20,
-   "seen": 1797229224,
+   "seen": 1797563628,
    "version": "1.8.1"
   },
   "Daddy": {
@@ -50,34 +56,28 @@
    "seen": 1797145594,
    "version": "1.8.1"
   },
-  "Damus": {
-   "class": "Shaman",
-   "level": 32,
-   "seen": 1795028148,
-   "version": null
-  },
   "Datcat": {
    "class": "Paladin",
    "level": 38,
-   "seen": 1797145612,
+   "seen": 1797562554,
    "version": "1.8.1"
   },
   "Deadward": {
    "class": "Priest",
    "level": 19,
-   "seen": 1797218635,
+   "seen": 1797549797,
    "version": "1.6.4"
   },
   "Doggie": {
    "class": "Warrior",
    "level": 25,
-   "seen": 1797215865,
+   "seen": 1797305346,
    "version": "1.6.4"
   },
   "Dr": {
    "class": "Priest",
    "level": 21,
-   "seen": 1797397104,
+   "seen": 1797563700,
    "version": "1.8.1"
   },
   "Goldie": {
@@ -94,8 +94,8 @@
   },
   "Jay": {
    "class": "Warlock",
-   "level": 31,
-   "seen": 1797114742,
+   "level": 32,
+   "seen": 1797561233,
    "version": "1.8.1"
   },
   "Kittylilith": {
@@ -106,21 +106,21 @@
   },
   "Miss": {
    "class": "Druid",
-   "level": 23,
-   "seen": 1797225589,
+   "level": 24,
+   "seen": 1797558333,
    "version": "1.8.1"
   },
   "Plsona": {
    "class": "Paladin",
    "level": 46,
-   "seen": 1797392625,
+   "seen": 1797561906,
    "version": "1.8.1"
   },
   "Poplock": {
    "class": "Warlock",
-   "level": 18,
-   "seen": 1797041885,
-   "version": "1.6.0"
+   "level": 22,
+   "seen": 1797563703,
+   "version": "1.8.1"
   },
   "Rebecca": {
    "class": "Priest",
@@ -149,7 +149,7 @@
   "Yapper": {
    "class": "Rogue",
    "level": 10,
-   "seen": 1797213805,
+   "seen": 1797305509,
    "version": "1.6.4"
   }
  }
