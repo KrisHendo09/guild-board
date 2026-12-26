@@ -169,7 +169,7 @@
    "title": "Alts tree: each guildie with their alts' levels and classes",
    "status": "queued",
    "date": "2026-12-24",
-   "src": "discord #guild-board 2026-12-24"
+   "src": "discord 1585685219237826641"
   },
   {
    "who": "jspaceman",
@@ -177,7 +177,7 @@
    "title": "Who has quests for a dungeon, bundled by account and level range",
    "status": "queued",
    "date": "2026-12-24",
-   "src": "discord #guild-board 2026-12-24"
+   "src": "discord 1585685732201070853"
   },
   {
    "who": "Blexas",
@@ -185,7 +185,7 @@
    "title": "Legacy Sync: Legacy points and perks shared guild-wide",
    "status": "queued",
    "date": "2026-12-25",
-   "src": "discord forum 2026-12-25 6:16 PM"
+   "src": "discord 1586175881154531379"
   },
   {
    "who": "Blexas",
@@ -193,7 +193,7 @@
    "title": "Pick-your-spec message never shows (say() defined too late)",
    "status": "pushed",
    "date": "2026-12-25",
-   "src": "discord forum 2026-12-25 10:38 PM"
+   "src": "discord 1586241756750680075"
   },
   {
    "who": "Blexas",
@@ -201,7 +201,7 @@
    "title": "Store Rested XP and sync it for other addons",
    "status": "queued",
    "date": "2026-12-26",
-   "src": "discord forum 2026-12-26 12:13 AM"
+   "src": "discord 1586265574701277266"
   }
  ],
  "dunce": [
@@ -298,7 +298,15 @@
   "1581442331368755302": "2026-12-12",
   "1581442524793274410": "2026-12-12",
   "1581453670837526582": "2026-12-12",
-  "1581454033871179807": "2026-12-12"
+  "1581454033871179807": "2026-12-12",
+  "1585685219237826641": "2026-12-24",
+  "1585685732201070853": "2026-12-24",
+  "1581510247611375639": "2026-12-12",
+  "1581521745393885266": "2026-12-12",
+  "1586175881154531379": "2026-12-25",
+  "1586175950507475178": "2026-12-25",
+  "1586241756750680075": "2026-12-25",
+  "1586265574701277266": "2026-12-26"
  },
  "aliases": {
   "medi": "Blexas",
