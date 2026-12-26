@@ -162,6 +162,46 @@
    "status": "queued",
    "date": "2026-12-12",
    "src": "discord 1581453670837526582"
+  },
+  {
+   "who": "jspaceman",
+   "kind": "feature",
+   "title": "Alts tree: each guildie with their alts' levels and classes",
+   "status": "queued",
+   "date": "2026-12-24",
+   "src": "discord #guild-board 2026-12-24"
+  },
+  {
+   "who": "jspaceman",
+   "kind": "feature",
+   "title": "Who has quests for a dungeon, bundled by account and level range",
+   "status": "queued",
+   "date": "2026-12-24",
+   "src": "discord #guild-board 2026-12-24"
+  },
+  {
+   "who": "Blexas",
+   "kind": "feature",
+   "title": "Legacy Sync: Legacy points and perks shared guild-wide",
+   "status": "queued",
+   "date": "2026-12-25",
+   "src": "discord forum 2026-12-25 6:16 PM"
+  },
+  {
+   "who": "Blexas",
+   "kind": "bug",
+   "title": "Pick-your-spec message never shows (say() defined too late)",
+   "status": "pushed",
+   "date": "2026-12-25",
+   "src": "discord forum 2026-12-25 10:38 PM"
+  },
+  {
+   "who": "Blexas",
+   "kind": "feature",
+   "title": "Store Rested XP and sync it for other addons",
+   "status": "queued",
+   "date": "2026-12-26",
+   "src": "discord forum 2026-12-26 12:13 AM"
   }
  ],
  "dunce": [

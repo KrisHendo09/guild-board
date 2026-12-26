@@ -96,6 +96,7 @@ local function currentSpec()
   return ok and ns.gearSpecFromTalents(classToken(), spent) or nil, false
 end
 ns.gearCurrentSpec = function() return (currentSpec()) end
+local function say(s) print(GREEN .. "Guild Board|r " .. s) end
 -- for the spec picker in the AH Upgrades and Equip best gear windows
 ns.gearSpecChoices = function()
   local t = {}
@@ -221,7 +222,6 @@ ns.gearLeadLines = function(list, faction, max, showLevel)
   return lines
 end
 
-local function say(s) print(GREEN .. "Guild Board|r " .. s) end
 local function faction() return UnitFactionGroup("player") or "Horde" end
 
 local function showList(title, list, max, showLevel)
