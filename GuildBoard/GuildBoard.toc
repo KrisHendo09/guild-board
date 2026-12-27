@@ -31,4 +31,9 @@ Paste.lua
 Party.lua
 Tracker.lua
 PartyNames.lua
+GuildSync.lua
+Heads.lua
+TankMark.lua
+MapPins.lua
+GuildView.lua
 Help.lua

@@ -45,9 +45,22 @@ local FEATURES = {
     "- Untrack all quests: clears your quest tracker.\n- Track this zone: tracks only the quests for the zone you're in, closest first, up to the game's limit of 25.\n" ..
     "- Auto-track zone: does it for you every time you change zones. Off until you turn it on.\n\n" ..
     "Quests stay in your log either way. In combat it waits until the fight is over.", "1.8" },
+  { "Alts, dungeons, Legacy", "Right-click menu: everyone's alts, who has dungeon quests, and Legacy points.",
+    "Right-click the minimap button > Alts, dungeons, Legacy:\n\n" ..
+    "- Alts: each player with their alts. Click the filter for a level range.\n- Dungeon quests: who has quests for each dungeon and is about the right level. Hover for the quests.\n" ..
+    "- Legacy: points earned, spent and unspent. Hover for perks.\n\n" ..
+    "Your alts are listed under you automatically. /gb hidealts keeps them off the list. Thanks jspaceman and Blexas.", "1.8" },
+  { "Guildies on your map", "Share your spot and see guildies who share theirs. Off until you turn it on.",
+    "Right-click the minimap button > Alts, dungeons, Legacy, then click Share my spot. Guildies with Guild Board see a dot in your class color on their world map.\n\n" ..
+    "Dots fade after 2 minutes without news and go away after 5. Nothing is sent from inside a dungeon. Minimap pins is a separate switch. Thanks Blexas.", "1.8" },
+  { "Quest item reminder", "Loot an item that starts a quest and you get a heads-up.",
+    "A popup and a chat line tell you which item in your bags starts a quest you don't have yet.\n\n/gb questitems turns it off or back on. Thanks Blexas.", "1.8" },
+  { "Tank skull", "Tanks: puts the skull on your first target each pull. Off until you turn it on.",
+    "Right-click the minimap button > Tank skull. In a dungeon or raid with the Tank role, your first target each pull gets the skull and your group sees its name in chat. Thanks bigbadjace.", "1.8" },
   { "Ding popups", "When you or a guildie levels, it shows the new spells and class quests that opened up.",
     "Level up and a popup names the key spells now waiting at your trainer and any class quest that just opened.\n\n" ..
     "When a guildie dings, their popup shows the same for their class. Levels are WoW Forever's.\n\n" ..
+    "It also tells you when a big talent (like Bestial Wrath) is ready to learn, and when a guildie earns a Legacy point.\n\n" ..
     "Off until you turn it on: right-click the minimap button > Ding alerts, or type /gb dings. Same toggle turns it back off.", "1.6" },
   { "Soul Shard button", "Warlocks: a small box that deletes one Soul Shard per click.",
     "Shows for warlocks carrying shards. Click \"Delete 1 shard\" to destroy one (the game allows one per click). Not in combat.\n\n" ..
@@ -97,7 +110,7 @@ local function version() return (ns.version and ns.version()) or "?" end
 local function mm(v) return tostring(v):match("^(%d+%.%d+)") end
 
 local frame, rows, sel = nil, {}, nil
-local ROWH, LISTW, DETW = 32, 330, 290
+local ROWH, LISTW, DETW, VISIBLE = 32, 330, 290, 18
 
 local function pickRow(i)
   sel = i
@@ -109,7 +122,7 @@ end
 
 local function build()
   frame = CreateFrame("Frame", "GuildBoardHelp", UIParent, BackdropTemplateMixin and "BackdropTemplate" or nil)
-  frame:SetSize(LISTW + DETW + 30, 84 + #FEATURES * ROWH); frame:SetPoint("CENTER"); frame:SetFrameStrata("DIALOG")
+  frame:SetSize(LISTW + DETW + 30, 84 + math.min(#FEATURES, VISIBLE) * ROWH); frame:SetPoint("CENTER"); frame:SetFrameStrata("DIALOG")
   frame:SetClampedToScreen(true); frame:EnableMouse(true); frame:SetMovable(true); frame:RegisterForDrag("LeftButton")
   frame:SetScript("OnDragStart", frame.StartMoving); frame:SetScript("OnDragStop", frame.StopMovingOrSizing)
   if frame.SetBackdrop then
@@ -124,10 +137,19 @@ local function build()
   sub:SetText("Click any feature to read more.")
   local x = CreateFrame("Button", nil, frame, "UIPanelCloseButton"); x:SetPoint("TOPRIGHT", 0, 0)
 
+  -- the list scrolls with the mouse wheel once it's longer than the window
+  local list = CreateFrame("ScrollFrame", nil, frame); list:SetPoint("TOPLEFT", 10, -48); list:SetSize(LISTW, VISIBLE * ROWH)
+  local inner = CreateFrame("Frame", nil, list); inner:SetSize(LISTW, #FEATURES * ROWH); list:SetScrollChild(inner)
+  list:EnableMouseWheel(true)
+  list:SetScript("OnMouseWheel", function(self, d)
+    self:SetVerticalScroll(math.max(0, math.min((#FEATURES - VISIBLE) * ROWH, (self:GetVerticalScroll() or 0) - d * ROWH * 2)))
+  end)
+  frame.list = list
+  if #FEATURES > VISIBLE then sub:SetText("Click any feature to read more. Scroll the list for the rest.") end
   local cur = mm(version())
   for i, f in ipairs(FEATURES) do
-    local r = CreateFrame("Button", nil, frame)
-    r:SetSize(LISTW, ROWH - 2); r:SetPoint("TOPLEFT", 10, -48 - (i - 1) * ROWH)
+    local r = CreateFrame("Button", nil, inner)
+    r:SetSize(LISTW, ROWH - 2); r:SetPoint("TOPLEFT", 0, -(i - 1) * ROWH)
     r.hl = r:CreateTexture(nil, "BACKGROUND"); r.hl:SetAllPoints(); r.hl:SetColorTexture(0.9, 0.72, 0.4, 0.18); r.hl:Hide()
     local hov = r:CreateTexture(nil, "HIGHLIGHT"); hov:SetAllPoints(); hov:SetColorTexture(1, 1, 1, 0.06)
     local name = r:CreateFontString(nil, "OVERLAY", "GameFontNormal"); name:SetPoint("TOPLEFT", 6, -2)
@@ -179,6 +201,7 @@ ns.toggleHelp = function()
     for i, f in ipairs(FEATURES) do if f[4] and f[4] == cur then sel = i; break end end
   end
   pickRow(sel)
+  if sel > VISIBLE then frame.list:SetVerticalScroll((#FEATURES - VISIBLE) * ROWH) end
   frame:Show()
 end
 

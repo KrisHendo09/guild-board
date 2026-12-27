@@ -232,6 +232,7 @@ local DUNGEONS = {
 local BYKEY = {}
 for _, d in ipairs(DUNGEONS) do BYKEY[d[1]] = d end
 ns.dungeonByKey = BYKEY
+ns.dungeonList = DUNGEONS
 
 local function myWants()
   db().myWants = db().myWants or {}
@@ -381,6 +382,7 @@ local function toggleMenu(anchor)
       { "Weapon swap", function() if ns.toggleSwap then ns.toggleSwap() end end },
       { "Guild Lottery", function() if ns.toggleLottery then ns.toggleLottery() end end },
       { "Dungeons", function() togglePicker(anchor) end },
+      { "Alts, dungeons, Legacy", function() if ns.openGuildView then ns.openGuildView() end end },
       { "Notes", function() if ns.toggleNotes then ns.toggleNotes() end end },
       { "Sync guild", function() if ns.syncGuild then ns.syncGuild() end end },
       { "Guild quests & flights", function() SlashCmdList["GUILDBOARD"]("") end },
@@ -388,13 +390,14 @@ local function toggleMenu(anchor)
       { "Track this zone", function() if ns.trackZoneQuests then ns.trackZoneQuests() end end },
       { "Auto-track zone", function() if ns.toggleAutoTrackZone then ns.toggleAutoTrackZone() end end, "zone" },
       { "Auto-roll", function() if ns.toggleAutoRoll then ns.toggleAutoRoll() end end, "auto" },
+      { "Tank skull", function() if ns.toggleTankSkull then ns.toggleTankSkull() end end, "skull" },
       { "Ding alerts", function() if ns.toggleDingAlerts then ns.toggleDingAlerts() end end, "ding" },
       { "What's in Guild Board", function() if ns.toggleHelp then ns.toggleHelp() end end },
     }
     if ns.togglePlan then table.insert(items, 1, { "To-Do List", function() ns.togglePlan() end }) end
     -- only show buttons for features this copy actually has (the guild release leaves some out)
     local need = { ["Bank"] = "toggleBank", ["Weapon swap"] = "toggleSwap", ["Guild Lottery"] = "toggleLottery", ["Auto-roll"] = "toggleAutoRoll",
-      ["Untrack all quests"] = "untrackAllQuests", ["Track this zone"] = "trackZoneQuests", ["Auto-track zone"] = "toggleAutoTrackZone" }
+      ["Alts, dungeons, Legacy"] = "openGuildView", ["Tank skull"] = "toggleTankSkull", ["Untrack all quests"] = "untrackAllQuests", ["Track this zone"] = "trackZoneQuests", ["Auto-track zone"] = "toggleAutoTrackZone" }
     for i = #items, 1, -1 do local f = need[items[i][1]]; if f and not ns[f] then table.remove(items, i) end end
     menu:SetHeight(16 + #items * 26)
     for i, it in ipairs(items) do
@@ -403,11 +406,13 @@ local function toggleMenu(anchor)
       b:SetScript("OnClick", function() menu:Hide(); local ok, err = pcall(it[2]); if not ok then print("Guild Board: " .. tostring(err)) end end)
       if it[3] == "auto" then menu.autoBtn = b end
       if it[3] == "ding" then menu.dingBtn = b end
+      if it[3] == "skull" then menu.skullBtn = b end
       if it[3] == "zone" then menu.zoneBtn = b end
     end
     menu:SetScript("OnShow", function()
       if menu.autoBtn and ns.autoRollOn then menu.autoBtn:SetText(ns.autoRollOn() and "Auto-roll: ON" or "Auto-roll: OFF") end
       if menu.dingBtn and ns.dingAlertsOn then menu.dingBtn:SetText(ns.dingAlertsOn() and "Ding alerts: ON" or "Ding alerts: OFF") end
+      if menu.skullBtn and ns.tankSkullOn then menu.skullBtn:SetText(ns.tankSkullOn() and "Tank skull: ON" or "Tank skull: OFF") end
       if menu.zoneBtn and ns.autoTrackZoneOn then menu.zoneBtn:SetText(ns.autoTrackZoneOn() and "Auto-track zone: ON" or "Auto-track zone: OFF") end
     end)
     tinsert(UISpecialFrames, "GuildBoardMenu")

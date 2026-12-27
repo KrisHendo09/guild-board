@@ -50,6 +50,7 @@ local function mainOf(nm, r)
     end
   end
 end
+ns.guildRoster = function() return roster end
 ns.mainOf = function(nm) local r = roster[short(nm)]; return r and mainOf(short(nm), r) end
 
 local function active(r) return r.online or (r.daysAway or 0) < AWAY_DAYS end

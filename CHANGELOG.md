@@ -3,6 +3,12 @@
 ## Guild Board
 
 ### Unreleased
+- **Alts, dungeons, Legacy window:** right-click the minimap button. Alts lists each player with their alts under them, with a level range filter. Dungeon quests shows who has quests for each dungeon and is about the right level, one line per player. (thanks jspaceman) Legacy shows points earned, spent and unspent for everyone, with perks on hover. (thanks Blexas) `/gb hidealts` keeps your alts off the list.
+- **Guildies on your map:** share your spot and guildies see a class colored dot on their world map. Off until you turn it on in that window; minimap pins are a separate switch. (thanks Blexas)
+- **Quest item reminder:** loot an item that starts a quest and a popup tells you. `/gb questitems` turns it off. (thanks Blexas)
+- **Tank skull:** for tanks in a dungeon or raid, your first target each pull gets the skull and your group sees its name in chat. Off until you turn it on in the right-click menu. (thanks bigbadjace)
+- **Ding alerts** also say when an iconic talent is ready to learn, for you and for guildies, and when someone earns a Legacy point. (thanks Blexas)
+- **Rested XP** is saved and synced for other addons to read. Nothing shows on screen. (thanks Blexas)
 - **Quest tracker in one click:** right-click the minimap button for Untrack all quests and Track this zone (tracks only the quests for the zone you're in, closest first, up to the game's limit of 25). Auto-track zone does it every time you change zones; it's off until you turn it on. Also `/gb untrack`, `/gb trackzone` and `/gb autotrack`.
 - **Fix:** the one-time "which spec is this weighted for" chat line never showed, because it ran before its print helper existed. (thanks Blexas)
 - **Spec picker:** a Spec button at the top of AH Upgrades and Equip best gear. Auto guesses from your talents; pick your spec if you're low level or your points are spread around. Saved per character, and the first time you open either window it tells you which spec it's using.

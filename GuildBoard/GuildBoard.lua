@@ -363,6 +363,14 @@ SlashCmdList["GUILDBOARD"] = function(arg)
     if ns.trackZoneQuests then ns.trackZoneQuests() end
   elseif cmd == "autotrack" then
     if ns.toggleAutoTrackZone then ns.toggleAutoTrackZone() end
+  elseif cmd == "alts" or cmd == "dq" or cmd == "legacy" then
+    if ns.openGuildView then ns.openGuildView(cmd == "dq" and "dungeons" or cmd) end
+  elseif cmd == "hidealts" then
+    if ns.toggleHideAlts then ns.toggleHideAlts() end
+  elseif cmd == "questitems" then
+    if ns.toggleQuestItems then ns.toggleQuestItems() end
+  elseif cmd == "tankskull" then
+    if ns.toggleTankSkull then ns.toggleTankSkull() end
   elseif cmd == "party" then
     if ns.partySync then ns.partySync() end
   elseif cmd == "card" or cmd == "paste" then
@@ -373,7 +381,7 @@ SlashCmdList["GUILDBOARD"] = function(arg)
   elseif cmd == "clearbugs" then
     ns.clearErrors(); print("|cff33ff99Guild Board|r: error log cleared.")
   elseif cmd == "disable" or cmd == "enable" then
-    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck, notes, questtrack")
+    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck, notes, questtrack, rested, legacy, alts, dungeonquests, questitems, tankskull, mappins")
     else ns.setFeature(rest:lower(), cmd == "enable") end
   elseif cmd == "tell" then
     if ns.notesCmd then ns.notesCmd(rest) end
