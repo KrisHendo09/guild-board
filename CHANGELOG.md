@@ -3,6 +3,7 @@
 ## Guild Board
 
 ### Unreleased
+- **Quest tracker in one click:** right-click the minimap button for Untrack all quests and Track this zone (tracks only the quests for the zone you're in, closest first, up to the game's limit of 25). Auto-track zone does it every time you change zones; it's off until you turn it on. Also `/gb untrack`, `/gb trackzone` and `/gb autotrack`.
 - **Fix:** the one-time "which spec is this weighted for" chat line never showed, because it ran before its print helper existed. (thanks Blexas)
 - **Spec picker:** a Spec button at the top of AH Upgrades and Equip best gear. Auto guesses from your talents; pick your spec if you're low level or your points are spread around. Saved per character, and the first time you open either window it tells you which spec it's using.
 - **Forever stat weights:** Enhancement Shaman counts Strength 2, Agility 1.2, Intellect 1 (Mental Dexterity) and Attack Power 1, with weapon DPS worth about 14 AP per point; Protection Paladin counts Stamina and Defense first. "Equip: +N Attack Power" lines and enchants count now, and attack power against one creature type counts at 30%.

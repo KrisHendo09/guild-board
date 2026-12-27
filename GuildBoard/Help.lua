@@ -40,6 +40,11 @@ local FEATURES = {
   { "Abandon gray quests", "A button in your quest log drops every quest that's gray for your level.",
     "Open your quest log and click \"Abandon gray quests\". Hover it first to see the list.\n\n" ..
     "It asks once before doing anything, and never drops a quest that's already complete.", "1.6" },
+  { "Track this zone", "Right-click menu: track only this zone's quests, or untrack everything, in one click.",
+    "Right-click the minimap button:\n\n" ..
+    "- Untrack all quests: clears your quest tracker.\n- Track this zone: tracks only the quests for the zone you're in, closest first, up to the game's limit of 25.\n" ..
+    "- Auto-track zone: does it for you every time you change zones. Off until you turn it on.\n\n" ..
+    "Quests stay in your log either way. In combat it waits until the fight is over.", "1.8" },
   { "Ding popups", "When you or a guildie levels, it shows the new spells and class quests that opened up.",
     "Level up and a popup names the key spells now waiting at your trainer and any class quest that just opened.\n\n" ..
     "When a guildie dings, their popup shows the same for their class. Levels are WoW Forever's.\n\n" ..
@@ -92,7 +97,7 @@ local function version() return (ns.version and ns.version()) or "?" end
 local function mm(v) return tostring(v):match("^(%d+%.%d+)") end
 
 local frame, rows, sel = nil, {}, nil
-local ROWH, LISTW, DETW = 34, 330, 290
+local ROWH, LISTW, DETW = 32, 330, 290
 
 local function pickRow(i)
   sel = i

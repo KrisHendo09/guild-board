@@ -14,6 +14,7 @@ Extras.lua
 Junk.lua
 AutoRoll.lua
 QuestClean.lua
+QuestTrack.lua
 SoulShards.lua
 Unlocks.lua
 Social.lua

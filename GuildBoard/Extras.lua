@@ -384,13 +384,17 @@ local function toggleMenu(anchor)
       { "Notes", function() if ns.toggleNotes then ns.toggleNotes() end end },
       { "Sync guild", function() if ns.syncGuild then ns.syncGuild() end end },
       { "Guild quests & flights", function() SlashCmdList["GUILDBOARD"]("") end },
+      { "Untrack all quests", function() if ns.untrackAllQuests then ns.untrackAllQuests() end end },
+      { "Track this zone", function() if ns.trackZoneQuests then ns.trackZoneQuests() end end },
+      { "Auto-track zone", function() if ns.toggleAutoTrackZone then ns.toggleAutoTrackZone() end end, "zone" },
       { "Auto-roll", function() if ns.toggleAutoRoll then ns.toggleAutoRoll() end end, "auto" },
       { "Ding alerts", function() if ns.toggleDingAlerts then ns.toggleDingAlerts() end end, "ding" },
       { "What's in Guild Board", function() if ns.toggleHelp then ns.toggleHelp() end end },
     }
     if ns.togglePlan then table.insert(items, 1, { "To-Do List", function() ns.togglePlan() end }) end
     -- only show buttons for features this copy actually has (the guild release leaves some out)
-    local need = { ["Bank"] = "toggleBank", ["Weapon swap"] = "toggleSwap", ["Guild Lottery"] = "toggleLottery", ["Auto-roll"] = "toggleAutoRoll" }
+    local need = { ["Bank"] = "toggleBank", ["Weapon swap"] = "toggleSwap", ["Guild Lottery"] = "toggleLottery", ["Auto-roll"] = "toggleAutoRoll",
+      ["Untrack all quests"] = "untrackAllQuests", ["Track this zone"] = "trackZoneQuests", ["Auto-track zone"] = "toggleAutoTrackZone" }
     for i = #items, 1, -1 do local f = need[items[i][1]]; if f and not ns[f] then table.remove(items, i) end end
     menu:SetHeight(16 + #items * 26)
     for i, it in ipairs(items) do
@@ -399,10 +403,12 @@ local function toggleMenu(anchor)
       b:SetScript("OnClick", function() menu:Hide(); local ok, err = pcall(it[2]); if not ok then print("Guild Board: " .. tostring(err)) end end)
       if it[3] == "auto" then menu.autoBtn = b end
       if it[3] == "ding" then menu.dingBtn = b end
+      if it[3] == "zone" then menu.zoneBtn = b end
     end
     menu:SetScript("OnShow", function()
       if menu.autoBtn and ns.autoRollOn then menu.autoBtn:SetText(ns.autoRollOn() and "Auto-roll: ON" or "Auto-roll: OFF") end
       if menu.dingBtn and ns.dingAlertsOn then menu.dingBtn:SetText(ns.dingAlertsOn() and "Ding alerts: ON" or "Ding alerts: OFF") end
+      if menu.zoneBtn and ns.autoTrackZoneOn then menu.zoneBtn:SetText(ns.autoTrackZoneOn() and "Auto-track zone: ON" or "Auto-track zone: OFF") end
     end)
     tinsert(UISpecialFrames, "GuildBoardMenu")
   end
@@ -451,7 +457,7 @@ local function makeMinimapButton()
       end
     end
     GameTooltip:AddLine("Left-click: Party & Upkeep (repairs, bags, quests to share, dungeon quests)", 1, 1, 1)
-    GameTooltip:AddLine("Right-click: menu (Party & Upkeep, dungeons, guild quests & flights, auto-roll)", 1, 1, 1)
+    GameTooltip:AddLine("Right-click: menu (Party & Upkeep, dungeons, guild quests & flights, quest tracking, auto-roll)", 1, 1, 1)
     GameTooltip:AddLine("Shift+click: Character Card (copy your character to paste)", 1, 1, 1)
     GameTooltip:AddLine("Alt+click any item: I need this", 1, 1, 1)
     GameTooltip:Show()

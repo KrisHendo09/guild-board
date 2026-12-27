@@ -357,6 +357,12 @@ SlashCmdList["GUILDBOARD"] = function(arg)
     if not ok then print("Guild Board error: " .. tostring(err)) end
   elseif cmd == "track" or cmd == "tracker" then
     if ns.toggleTracker then ns.toggleTracker() end
+  elseif cmd == "untrack" then
+    if ns.untrackAllQuests then ns.untrackAllQuests() end
+  elseif cmd == "trackzone" then
+    if ns.trackZoneQuests then ns.trackZoneQuests() end
+  elseif cmd == "autotrack" then
+    if ns.toggleAutoTrackZone then ns.toggleAutoTrackZone() end
   elseif cmd == "party" then
     if ns.partySync then ns.partySync() end
   elseif cmd == "card" or cmd == "paste" then
@@ -367,7 +373,7 @@ SlashCmdList["GUILDBOARD"] = function(arg)
   elseif cmd == "clearbugs" then
     ns.clearErrors(); print("|cff33ff99Guild Board|r: error log cleared.")
   elseif cmd == "disable" or cmd == "enable" then
-    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck, notes")
+    if rest == "" then print("|cff33ff99Guild Board|r: features are needs, crafts, upgrades, mats, dungeons, quests, deaths, dings, hearths, partycheck, notes, questtrack")
     else ns.setFeature(rest:lower(), cmd == "enable") end
   elseif cmd == "tell" then
     if ns.notesCmd then ns.notesCmd(rest) end
