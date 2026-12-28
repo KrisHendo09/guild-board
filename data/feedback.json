@@ -202,6 +202,14 @@
    "status": "pushed",
    "date": "2026-12-26",
    "src": "discord 1586265574701277266"
+  },
+  {
+   "who": "Slixx",
+   "kind": "feature",
+   "title": "One-click quest tracker: untrack all, track this zone, auto-track",
+   "status": "pushed",
+   "date": "2026-12-26",
+   "src": "dev chat 2026-12-26"
   }
  ],
  "dunce": [
