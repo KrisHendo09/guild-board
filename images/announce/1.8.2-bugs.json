@@ -1,0 +1,10 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Help us test 1.8.2: report your bugs",
+   "description": "1.8.2 has a lot of new stuff in it and we need you to tell us what breaks.\n\n**Something broken or weird?** Type `/gb bug` and what happened, for example `/gb bug alts window is empty`. Copy the text it gives you and post it here or in #guild-board.\n\n**Bad gear pick in AH Upgrades?** Click **Report** on that row. That's it, nothing to type.\n\n**Most in need of testing:** tank skull, Share my spot on the map, and Auto-track zone. They're all off until you turn them on.\n\nSmall stuff counts too. A screenshot helps."
+  }
+ ],
+ "footer": "For the Horde"
+}
