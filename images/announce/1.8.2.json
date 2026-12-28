@@ -1,0 +1,11 @@
+{
+ "from": "Slixx",
+ "embeds": [
+  {
+   "title": "Guild Board 1.8.2: alts, dungeon quests and one-click quest tracking",
+   "link": true,
+   "description": "**Alts, dungeons, Legacy:** right-click the minimap button. One window shows every player with their alts, who has quests for each dungeon and is about the right level (thanks jspaceman), and everyone's Legacy points and perks (thanks Blexas). Don't want your alts listed? `/gb hidealts`.\n\n**Quest tracker in one click:** right-click the minimap button for **Untrack all quests** and **Track this zone**. Auto-track zone does it every time you change zones.\n\n**Equip best gear:** open your bags, click the button, untick what you don't want, and it puts the upgrades on.\n\n**Better upgrade picks:** AH Upgrades and Equip best gear now score stats for your spec, not item level. Pick your spec at the top of either window. If a pick looks wrong, click Report.\n\n**Guildies on your map** (thanks Blexas): click Share my spot in the new window. Off until you turn it on.\n\n**Quest item reminder** (thanks Blexas): loot something that starts a quest and it tells you.\n\n**Tank skull** (thanks bigbadjace): your first target each pull in a dungeon gets the skull. Off until you turn it on.\n\n**Ding alerts** now cover big talents and Legacy points too (thanks Blexas).\n\nThe guild window fills in as people update. Update in the CurseForge app (Push To Prod: Guild Board, https://www.curseforge.com/wow/addons/push-to-prod-guild-board) or download from GitHub, then fully restart WoW."
+  }
+ ],
+ "footer": "Something busted? Type /gb bug in game  ·  For the Horde"
+}

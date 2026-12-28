@@ -2,7 +2,7 @@
 
 ## Guild Board
 
-### Unreleased
+### 1.8.2 (2026-12-27)
 - **Alts, dungeons, Legacy window:** right-click the minimap button. Alts lists each player with their alts under them, with a level range filter. Dungeon quests shows who has quests for each dungeon and is about the right level, one line per player. (thanks jspaceman) Legacy shows points earned, spent and unspent for everyone, with perks on hover. (thanks Blexas) `/gb hidealts` keeps your alts off the list.
 - **Guildies on your map:** share your spot and guildies see a class colored dot on their world map. Off until you turn it on in that window; minimap pins are a separate switch. (thanks Blexas)
 - **Quest item reminder:** loot an item that starts a quest and a popup tells you. `/gb questitems` turns it off. (thanks Blexas)

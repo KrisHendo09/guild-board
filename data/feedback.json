@@ -23,17 +23,19 @@
    "who": "Blexas",
    "kind": "feature",
    "title": "Legacy point earned guild popup",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-11-21",
-   "src": "discord 1573503822846758998"
+   "src": "discord 1573503822846758998",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
    "kind": "feature",
    "title": "Iconic talents on ding",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-11-21",
-   "src": "discord 1573504786395959367"
+   "src": "discord 1573504786395959367",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
@@ -108,9 +110,10 @@
    "who": "bigbadjace",
    "kind": "feature",
    "title": "Tank auto skull mark and target callout",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-11-25",
-   "src": "discord 1575360042688057429"
+   "src": "discord 1575360042688057429",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
@@ -125,9 +128,10 @@
    "who": "Blexas",
    "kind": "feature",
    "title": "Guild member map pins",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-11-30",
-   "src": "discord 1576828158194491506"
+   "src": "discord 1576828158194491506",
+   "version": "1.8.2"
   },
   {
    "who": "jspaceman",
@@ -142,9 +146,10 @@
    "who": "Blexas",
    "kind": "feature",
    "title": "Reminder when you loot an item that starts a quest",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-10",
-   "src": "discord 1580805602760855623"
+   "src": "discord 1580805602760855623",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
@@ -167,49 +172,55 @@
    "who": "jspaceman",
    "kind": "feature",
    "title": "Alts tree: each guildie with their alts' levels and classes",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-24",
-   "src": "discord 1585685219237826641"
+   "src": "discord 1585685219237826641",
+   "version": "1.8.2"
   },
   {
    "who": "jspaceman",
    "kind": "feature",
    "title": "Who has quests for a dungeon, bundled by account and level range",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-24",
-   "src": "discord 1585685732201070853"
+   "src": "discord 1585685732201070853",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
    "kind": "feature",
    "title": "Legacy Sync: Legacy points and perks shared guild-wide",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-25",
-   "src": "discord 1586175881154531379"
+   "src": "discord 1586175881154531379",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
    "kind": "bug",
    "title": "Pick-your-spec message never shows (say() defined too late)",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-25",
-   "src": "discord 1586241756750680075"
+   "src": "discord 1586241756750680075",
+   "version": "1.8.2"
   },
   {
    "who": "Blexas",
    "kind": "feature",
    "title": "Store Rested XP and sync it for other addons",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-26",
-   "src": "discord 1586265574701277266"
+   "src": "discord 1586265574701277266",
+   "version": "1.8.2"
   },
   {
    "who": "Slixx",
    "kind": "feature",
    "title": "One-click quest tracker: untrack all, track this zone, auto-track",
-   "status": "pushed",
+   "status": "shipped",
    "date": "2026-12-26",
-   "src": "dev chat 2026-12-26"
+   "src": "dev chat 2026-12-26",
+   "version": "1.8.2"
   }
  ],
  "dunce": [
