@@ -1,11 +1,11 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1798415109,
+ "updated": 1798501497,
  "users": {
   "Ahh": {
    "class": "Mage",
    "level": 18,
-   "seen": 1798313353,
+   "seen": 1798420320,
    "version": "1.6.4"
   },
   "Babayagah": {
@@ -40,9 +40,9 @@
   },
   "Blexas": {
    "class": "Hunter",
-   "level": 38,
-   "seen": 1798354963,
-   "version": "1.8.1"
+   "level": 40,
+   "seen": 1798439643,
+   "version": "1.8.2"
   },
   "Bubblegum": {
    "class": "Rogue",
@@ -59,13 +59,13 @@
   "Datcat": {
    "class": "Paladin",
    "level": 40,
-   "seen": 1798352791,
+   "seen": 1798396431,
    "version": "1.8.1"
   },
   "Deadward": {
    "class": "Priest",
    "level": 24,
-   "seen": 1798187104,
+   "seen": 1798422906,
    "version": "1.8.1"
   },
   "Didtha": {
@@ -76,15 +76,15 @@
   },
   "Doggie": {
    "class": "Warrior",
-   "level": 26,
-   "seen": 1798186257,
+   "level": 27,
+   "seen": 1798431610,
    "version": "1.8.1"
   },
   "Dr": {
    "class": "Priest",
-   "level": 23,
-   "seen": 1798086888,
-   "version": "1.8.1"
+   "level": 24,
+   "seen": 1798439640,
+   "version": "1.8.2"
   },
   "Goldie": {
    "class": "Warrior",
@@ -94,8 +94,8 @@
   },
   "Houston": {
    "class": "Druid",
-   "level": 23,
-   "seen": 1798315533,
+   "level": 24,
+   "seen": 1798430717,
    "version": "1.8.1"
   },
   "Jay": {
@@ -118,8 +118,8 @@
   },
   "Maynename": {
    "class": "Paladin",
-   "level": 16,
-   "seen": 1798129427,
+   "level": 17,
+   "seen": 1798423823,
    "version": null
   },
   "Mega": {
@@ -130,8 +130,8 @@
   },
   "Miss": {
    "class": "Druid",
-   "level": 25,
-   "seen": 1798352958,
+   "level": 26,
+   "seen": 1798430920,
    "version": "1.8.1"
   },
   "Plsona": {
@@ -143,7 +143,7 @@
   "Poplock": {
    "class": "Warlock",
    "level": 22,
-   "seen": 1798353099,
+   "seen": 1798425185,
    "version": "1.8.1"
   },
   "Resalonetwo": {
@@ -154,14 +154,14 @@
   },
   "Spihytawn": {
    "class": "Warrior",
-   "level": 17,
-   "seen": 1798258525,
+   "level": 18,
+   "seen": 1798432484,
    "version": "1.8.1"
   },
   "Tauren": {
    "class": "Shaman",
    "level": 14,
-   "seen": 1798259049,
+   "seen": 1798419468,
    "version": "1.6.0"
   },
   "Ummabites": {
