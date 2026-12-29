@@ -1,6 +1,6 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1798501497,
+ "updated": 1798587889,
  "users": {
   "Ahh": {
    "class": "Mage",
@@ -11,8 +11,8 @@
   "Babayagah": {
    "class": "Warlock",
    "level": 15,
-   "seen": 1797744911,
-   "version": "1.6.4"
+   "seen": 1798522530,
+   "version": "1.8.2"
   },
   "Bald": {
    "class": "Mage",
@@ -41,7 +41,7 @@
   "Blexas": {
    "class": "Hunter",
    "level": 40,
-   "seen": 1798439643,
+   "seen": 1798525687,
    "version": "1.8.2"
   },
   "Bubblegum": {
@@ -52,26 +52,26 @@
   },
   "Daddy": {
    "class": "Shaman",
-   "level": 40,
-   "seen": 1798354964,
-   "version": "1.8.1"
+   "level": 41,
+   "seen": 1798520427,
+   "version": "1.8.2"
   },
   "Datcat": {
    "class": "Paladin",
-   "level": 40,
-   "seen": 1798396431,
+   "level": 41,
+   "seen": 1798520267,
    "version": "1.8.1"
   },
   "Deadward": {
    "class": "Priest",
    "level": 24,
-   "seen": 1798422906,
-   "version": "1.8.1"
+   "seen": 1798520194,
+   "version": "1.8.2"
   },
   "Didtha": {
    "class": "Priest",
    "level": 10,
-   "seen": 1798229455,
+   "seen": 1798482532,
    "version": null
   },
   "Doggie": {
@@ -83,7 +83,7 @@
   "Dr": {
    "class": "Priest",
    "level": 24,
-   "seen": 1798439640,
+   "seen": 1798525656,
    "version": "1.8.2"
   },
   "Goldie": {
@@ -95,20 +95,20 @@
   "Houston": {
    "class": "Druid",
    "level": 24,
-   "seen": 1798430717,
-   "version": "1.8.1"
+   "seen": 1798514947,
+   "version": "1.8.2"
   },
   "Jay": {
    "class": "Warlock",
-   "level": 38,
-   "seen": 1798342265,
-   "version": "1.8.1"
+   "level": 39,
+   "seen": 1798517983,
+   "version": "1.8.2"
   },
   "Kittylilith": {
    "class": "Druid",
    "level": 28,
-   "seen": 1798185770,
-   "version": "1.8.1"
+   "seen": 1798525913,
+   "version": "1.8.2"
   },
   "Mainman": {
    "class": "Shaman",
@@ -131,13 +131,13 @@
   "Miss": {
    "class": "Druid",
    "level": 26,
-   "seen": 1798430920,
+   "seen": 1798513981,
    "version": "1.8.1"
   },
   "Plsona": {
    "class": "Paladin",
-   "level": 47,
-   "seen": 1798249337,
+   "level": 48,
+   "seen": 1798517193,
    "version": "1.8.1"
   },
   "Poplock": {
@@ -146,17 +146,11 @@
    "seen": 1798425185,
    "version": "1.8.1"
   },
-  "Resalonetwo": {
-   "class": "Paladin",
-   "level": 28,
-   "seen": 1795992001,
-   "version": "1.6.0"
-  },
   "Spihytawn": {
    "class": "Warrior",
    "level": 18,
-   "seen": 1798432484,
-   "version": "1.8.1"
+   "seen": 1798514806,
+   "version": "1.8.2"
   },
   "Tauren": {
    "class": "Shaman",
@@ -167,8 +161,8 @@
   "Ummabites": {
    "class": "Hunter",
    "level": 11,
-   "seen": 1797739886,
-   "version": null
+   "seen": 1798523030,
+   "version": "1.8.2"
   },
   "Yapper": {
    "class": "Rogue",
