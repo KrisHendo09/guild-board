@@ -1,11 +1,11 @@
 {
  "note": "Who has the Guild Board addon, as seen by the exporter's copy of the addon in the last 30 days.",
- "updated": 1798587889,
+ "updated": 1798760699,
  "users": {
   "Ahh": {
    "class": "Mage",
    "level": 18,
-   "seen": 1798420320,
+   "seen": 1798659863,
    "version": "1.6.4"
   },
   "Babayagah": {
@@ -40,32 +40,32 @@
   },
   "Blexas": {
    "class": "Hunter",
-   "level": 40,
-   "seen": 1798525687,
+   "level": 42,
+   "seen": 1798690110,
    "version": "1.8.2"
   },
   "Bubblegum": {
    "class": "Rogue",
    "level": 21,
-   "seen": 1798353042,
+   "seen": 1798572534,
    "version": "1.8.1"
   },
   "Daddy": {
    "class": "Shaman",
    "level": 41,
-   "seen": 1798520427,
+   "seen": 1798690109,
    "version": "1.8.2"
   },
   "Datcat": {
    "class": "Paladin",
    "level": 41,
-   "seen": 1798520267,
+   "seen": 1798690110,
    "version": "1.8.1"
   },
   "Deadward": {
    "class": "Priest",
    "level": 24,
-   "seen": 1798520194,
+   "seen": 1798663853,
    "version": "1.8.2"
   },
   "Didtha": {
@@ -89,25 +89,25 @@
   "Goldie": {
    "class": "Warrior",
    "level": 4,
-   "seen": 1797641589,
-   "version": "1.6.4"
+   "seen": 1798687238,
+   "version": "1.8.2"
   },
   "Houston": {
    "class": "Druid",
    "level": 24,
-   "seen": 1798514947,
+   "seen": 1798690033,
    "version": "1.8.2"
   },
   "Jay": {
    "class": "Warlock",
-   "level": 39,
-   "seen": 1798517983,
+   "level": 40,
+   "seen": 1798689913,
    "version": "1.8.2"
   },
   "Kittylilith": {
    "class": "Druid",
    "level": 28,
-   "seen": 1798525913,
+   "seen": 1798529272,
    "version": "1.8.2"
   },
   "Mainman": {
@@ -119,13 +119,13 @@
   "Maynename": {
    "class": "Paladin",
    "level": 17,
-   "seen": 1798423823,
+   "seen": 1798660405,
    "version": null
   },
   "Mega": {
    "class": "Druid",
    "level": 13,
-   "seen": 1798091477,
+   "seen": 1798583267,
    "version": "1.8.1"
   },
   "Miss": {
@@ -136,9 +136,9 @@
   },
   "Plsona": {
    "class": "Paladin",
-   "level": 48,
-   "seen": 1798517193,
-   "version": "1.8.1"
+   "level": 49,
+   "seen": 1798690036,
+   "version": "1.8.2"
   },
   "Poplock": {
    "class": "Warlock",
@@ -146,10 +146,16 @@
    "seen": 1798425185,
    "version": "1.8.1"
   },
+  "Sir": {
+   "class": "Paladin",
+   "level": 13,
+   "seen": 1798529942,
+   "version": null
+  },
   "Spihytawn": {
    "class": "Warrior",
    "level": 18,
-   "seen": 1798514806,
+   "seen": 1798659982,
    "version": "1.8.2"
   },
   "Tauren": {
@@ -167,7 +173,7 @@
   "Yapper": {
    "class": "Rogue",
    "level": 10,
-   "seen": 1797305509,
+   "seen": 1798586810,
    "version": "1.6.4"
   }
  }
